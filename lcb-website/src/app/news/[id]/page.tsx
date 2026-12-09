@@ -206,9 +206,9 @@ export default async function NewsStoryPage({
           {/* Breadcrumb / Top Meta */}
           <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-white/60">
             <div className="flex flex-wrap items-center gap-2.5">
-              <Link href="/" className="hover:text-white transition">Home</Link>
+              <Link href="/" className="inline-block py-1 transition hover:text-white">Home</Link>
               <span>/</span>
-              <Link href="/#news" className="hover:text-white transition">Newsroom</Link>
+              <Link href="/#news" className="inline-block py-1 transition hover:text-white">Newsroom</Link>
               <span>/</span>
               <span className="text-white/60">{item.category}</span>
             </div>
@@ -243,7 +243,8 @@ export default async function NewsStoryPage({
                 src={item.image}
                 alt={item.title}
                 fill
-                priority
+                loading="eager"
+                fetchPriority="high"
                 sizes="(max-width: 896px) 100vw, 896px"
                 unoptimized={item.image.endsWith(".svg")}
                 className="object-cover"
@@ -355,7 +356,7 @@ export default async function NewsStoryPage({
                 </div>
                 <Link
                   href="/#news"
-                  className="hidden sm:inline-flex items-center gap-1.5 text-xs text-white/50 hover:text-brand-300 transition"
+                  className="hidden min-h-6 items-center gap-1.5 text-xs text-white/50 transition hover:text-brand-300 sm:inline-flex"
                 >
                   <span>View all</span>
                   <ArrowUpRight className="h-3.5 w-3.5" />

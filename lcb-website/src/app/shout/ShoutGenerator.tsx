@@ -420,12 +420,12 @@ export function ShoutGenerator({ milestones = MILESTONES }: { milestones?: Miles
                 <div>
                   <label className="mb-1.5 block text-xs font-medium text-white/50">Full Name <span className="text-cyan-400">*</span></label>
                   <input type="text" value={data.toName} onChange={(e) => set("toName", e.target.value)} maxLength={40} placeholder="e.g. Tanvir Hasan"
-                    className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5 text-base text-white placeholder-white/20 outline-none transition focus:border-[#0a66c2]/60 focus:bg-white/[0.06] focus:ring-2 focus:ring-[#0a66c2]/20" />
+                    className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5 text-base text-white placeholder-white/45 outline-none transition focus:border-[#0a66c2]/60 focus:bg-white/[0.06] focus:ring-2 focus:ring-[#0a66c2]/20" />
                 </div>
                 <div>
                   <label className="mb-1.5 block text-xs font-medium text-white/50">Role / Title <span className="text-white/50">(optional)</span></label>
                   <input type="text" value={data.toTitle} onChange={(e) => set("toTitle", e.target.value)} maxLength={60} placeholder="e.g. Campus Lead, AIUB"
-                    className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5 text-base text-white placeholder-white/20 outline-none transition focus:border-[#0a66c2]/60 focus:bg-white/[0.06] focus:ring-2 focus:ring-[#0a66c2]/20" />
+                    className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5 text-base text-white placeholder-white/45 outline-none transition focus:border-[#0a66c2]/60 focus:bg-white/[0.06] focus:ring-2 focus:ring-[#0a66c2]/20" />
                 </div>
               </div>
             </fieldset>
@@ -435,7 +435,7 @@ export function ShoutGenerator({ milestones = MILESTONES }: { milestones?: Miles
               <legend className="mb-4 px-1 text-xs font-semibold uppercase tracking-widest text-white/55">Message</legend>
               <textarea value={data.message} onChange={(e) => set("message", e.target.value)} rows={4} maxLength={240}
                 placeholder="Your outstanding effort for ensuring business in critical time..."
-                className="w-full resize-none rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-base text-white placeholder-white/20 outline-none transition focus:border-[#0a66c2]/60 focus:bg-white/[0.06] focus:ring-2 focus:ring-[#0a66c2]/20" />
+                className="w-full resize-none rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-base text-white placeholder-white/45 outline-none transition focus:border-[#0a66c2]/60 focus:bg-white/[0.06] focus:ring-2 focus:ring-[#0a66c2]/20" />
               <div className="mt-1.5 text-right text-[11px] text-white/50">{data.message.length}/240</div>
             </fieldset>
 
@@ -446,12 +446,12 @@ export function ShoutGenerator({ milestones = MILESTONES }: { milestones?: Miles
                 <div>
                   <label className="mb-1.5 block text-xs font-medium text-white/50">Your Name <span className="text-cyan-400">*</span></label>
                   <input type="text" value={data.fromName} onChange={(e) => set("fromName", e.target.value)} maxLength={40} placeholder="e.g. Altaf Hossain Raju"
-                    className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5 text-base text-white placeholder-white/20 outline-none transition focus:border-[#0a66c2]/60 focus:bg-white/[0.06] focus:ring-2 focus:ring-[#0a66c2]/20" />
+                    className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5 text-base text-white placeholder-white/45 outline-none transition focus:border-[#0a66c2]/60 focus:bg-white/[0.06] focus:ring-2 focus:ring-[#0a66c2]/20" />
                 </div>
                 <div>
                   <label className="mb-1.5 block text-xs font-medium text-white/50">Your Role / Title <span className="text-white/50">(optional)</span></label>
                   <input type="text" value={data.fromTitle} onChange={(e) => set("fromTitle", e.target.value)} maxLength={60} placeholder="e.g. President, LCB"
-                    className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5 text-base text-white placeholder-white/20 outline-none transition focus:border-[#0a66c2]/60 focus:bg-white/[0.06] focus:ring-2 focus:ring-[#0a66c2]/20" />
+                    className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5 text-base text-white placeholder-white/45 outline-none transition focus:border-[#0a66c2]/60 focus:bg-white/[0.06] focus:ring-2 focus:ring-[#0a66c2]/20" />
                 </div>
               </div>
             </fieldset>

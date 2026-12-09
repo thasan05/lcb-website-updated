@@ -321,7 +321,7 @@ export function Forum({ articles, asLinks = false }: Props) {
                 placeholder="Search articles…"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full rounded-full border border-white/[0.08] bg-white/[0.04] py-2.5 pl-9 pr-4 text-base text-white placeholder-white/30 outline-none transition focus:border-brand-400/40 focus:bg-white/[0.06]"
+                className="w-full rounded-full border border-white/[0.08] bg-white/[0.04] py-2.5 pl-9 pr-4 text-base text-white placeholder-white/45 outline-none transition focus:border-brand-400/40 focus:bg-white/[0.06]"
               />
             </div>
           </div>

@@ -104,7 +104,8 @@ export default async function ArticlePage({
                   fill
                   sizes="(max-width: 768px) 100vw, 768px"
                   className="object-cover"
-                  priority
+                  loading="eager"
+                  fetchPriority="high"
                 />
               </div>
             </div>

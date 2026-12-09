@@ -26,7 +26,7 @@ export function SubpageHeader({ section, sectionHref, back }: Props) {
             <Image src="/logo.svg" alt="LCB" width={80} height={24} priority className="h-6 w-auto" />
           </a>
           {sectionHref ? (
-            <a href={sectionHref} className="truncate text-sm font-medium text-white/60 transition hover:text-white">
+            <a href={sectionHref} className="truncate py-0.5 text-sm font-medium text-white/60 transition hover:text-white">
               / {section}
             </a>
           ) : (

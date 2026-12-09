@@ -81,7 +81,7 @@ export function LorApplyForm({ config }: Props) {
   }
 
   const inputCls =
-    "w-full rounded-xl border border-white/[0.08] bg-white/[0.04] px-3.5 py-2.5 text-sm text-white placeholder-white/30 outline-none transition focus:border-[#4F9CEB]/40 focus:bg-white/[0.06]";
+    "w-full rounded-xl border border-white/[0.08] bg-white/[0.04] px-3.5 py-2.5 text-sm text-white placeholder-white/45 outline-none transition focus:border-[#4F9CEB]/40 focus:bg-white/[0.06]";
   const labelCls = "block text-xs font-medium uppercase tracking-wider text-white/60 mb-1.5";
 
   return (
@@ -90,7 +90,7 @@ export function LorApplyForm({ config }: Props) {
         {/* Back link */}
         <Link
           href="/"
-          className="mb-8 inline-flex items-center gap-1.5 text-sm text-white/60 transition hover:text-white/70"
+          className="mb-8 inline-flex min-h-6 items-center gap-1.5 text-sm text-white/60 transition hover:text-white"
         >
           <ArrowLeft className="h-3.5 w-3.5" /> Back to site
         </Link>
@@ -193,7 +193,7 @@ export function LorApplyForm({ config }: Props) {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full rounded-xl bg-[#4F9CEB] py-3.5 text-sm font-bold text-white transition hover:bg-[#3d8bd6] disabled:cursor-not-allowed disabled:opacity-50"
+              className="w-full rounded-xl bg-[#0a66c2] py-3.5 text-sm font-bold text-white transition hover:bg-[#0958a8] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {submitting ? "Submitting…" : "Submit Application"}
             </button>

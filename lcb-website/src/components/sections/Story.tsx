@@ -123,7 +123,6 @@ export function Story({ items }: { items?: GalleryItem[] }) {
             <CyclingImage
               item={featured}
               sizes="(max-width: 1024px) 100vw, 1200px"
-              priority
               hover
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/30 to-transparent" />

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, ReactNode } from "react";
-import { motion, useScroll, useTransform, MotionValue } from "framer-motion";
+import { motion, useScroll, useTransform, useReducedMotion, MotionValue } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 interface ScrollScrubWordProps {
@@ -14,10 +14,12 @@ function ScrubWord({ children, progress, range }: ScrollScrubWordProps) {
   const opacity = useTransform(progress, range, [0.18, 1]);
   const blur = useTransform(progress, range, ["blur(2px)", "blur(0px)"]);
   const y = useTransform(progress, range, [4, 0]);
+  // Reduced motion: show the text plainly instead of dimmed words that brighten on scroll.
+  const reduce = useReducedMotion();
 
   return (
     <motion.span
-      style={{ opacity, filter: blur, y }}
+      style={reduce ? undefined : { opacity, filter: blur, y }}
       className="inline-block transition-colors duration-200"
     >
       {children}

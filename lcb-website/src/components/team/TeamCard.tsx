@@ -76,7 +76,7 @@ export function TeamCard({ member, className }: TeamCardProps) {
       {/* ── Image / avatar ──────────────────────────────────────────────── */}
       <div className="relative">
         {image ? (
-          <TeamImage src={image} alt={name} priority={featured} sizes="(max-width:640px) 50vw, (max-width:1024px) 33vw, 25vw" />
+          <TeamImage src={image} alt={name} sizes="(max-width:640px) 50vw, (max-width:1024px) 33vw, 25vw" />
         ) : (
           <AvatarFallback name={name} />
         )}
