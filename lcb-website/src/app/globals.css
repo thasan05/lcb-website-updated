@@ -218,7 +218,9 @@ main, header, footer { position: relative; z-index: 2; }
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    animation: shimmer 2.5s linear infinite;
+    /* A few passes, then rest: background-clip text repaints the blurred pill
+       behind it every frame, which alone kept a phone CPU half busy. */
+    animation: shimmer 2.5s linear 3;
   }
 
   .focus-ring:focus-visible {
@@ -438,6 +440,11 @@ main, header, footer { position: relative; z-index: 2; }
   to { opacity: 1; transform: translateY(0); }
 }
 
+@keyframes nudge {
+  0%, 100% { transform: translateX(0); }
+  50%      { transform: translateX(5px); }
+}
+
 @keyframes marquee {
   0%   { transform: translateX(0); }
   100% { transform: translateX(-50%); }
@@ -491,6 +498,19 @@ main, header, footer { position: relative; z-index: 2; }
 
 .hero-rise {
   animation: heroRise 0.65s var(--ease-out) both;
+}
+
+/* Touch devices: hold the hero's per-node SVG drift and the blurred glow
+   blobs still. Each animated SVG node or 120px-blur blob repaints the hero
+   every frame, which kept phones near full CPU just sitting on the page. */
+@media (hover: none) {
+  .node-drift,
+  .node-pulse,
+  .animate-float,
+  .animate-float-slow {
+    animation: none !important;
+  }
+  .node-pulse { opacity: 0.7; }
 }
 
 /* Set by OffscreenPause: stop looping animations nobody can see. */

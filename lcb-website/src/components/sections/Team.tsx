@@ -83,12 +83,10 @@ export function Team({ liveMembers = {} }: Props) {
                 exit={{ opacity: 0, transition: { duration: 0.2 } }}
                 className="pointer-events-none absolute inset-y-0 right-0 z-20 flex items-center pr-1 sm:hidden"
               >
-                <motion.div
-                  animate={{ x: [0, 5, 0] }}
-                  transition={{ duration: 1.2, repeat: Infinity, ease: "easeInOut" }}
-                >
+                {/* CSS, not a framer loop: a JS repeat kept every frame of the page rendering */}
+                <div className="animate-[nudge_1.2s_ease-in-out_infinite]">
                   <ChevronRight className="h-4 w-4 text-brand-400/80" />
-                </motion.div>
+                </div>
               </motion.div>
             )}
           </AnimatePresence>

@@ -92,6 +92,7 @@ export function NetworkGraph({ className }: { className?: string }) {
             r={n.size * 1.8}
             fill="url(#nodeGlow)"
             opacity="0.35"
+            className="node-drift"
             style={{
               transformOrigin: `${n.x}px ${n.y}px`,
               animation: `nodeDrift 12s ease-in-out ${n.delay}s infinite`,
