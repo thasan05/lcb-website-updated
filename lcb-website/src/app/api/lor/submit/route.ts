@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import type { NextRequest } from "next/server";
 import { kvGet, kvUpdate, KvContentionError } from "@/lib/kv";
 import { rateLimit, rateLimitResponse, getClientIp } from "@/lib/rate-limit";
@@ -44,7 +44,7 @@ async function sendNotification(submission: LorSubmission, config: LorConfig) {
     )
     .join("");
 
-  await resend.emails.send({
+  const { error } = await resend.emails.send({
     from:    "LCB LOR <notifications@linkedincommunitybangladesh.com>",
     to:      notifyTo,
     subject: `New LOR Application — ${name}`,
@@ -68,6 +68,8 @@ async function sendNotification(submission: LorSubmission, config: LorConfig) {
       </div>
     `,
   });
+  // Resend reports failures in the result rather than throwing.
+  if (error) throw new Error(`Resend: ${error.name}: ${error.message}`);
 }
 
 export async function POST(req: NextRequest) {
@@ -135,7 +137,13 @@ export async function POST(req: NextRequest) {
     // overwrite each other. A dropped submission is unrecoverable.
     await kvUpdate<LorSubmission[]>(SUBS_KEY, (current) => [submission, ...(current ?? [])]);
 
-    sendNotification(submission, config).catch(() => {});
+    // after() keeps the function alive until the email is sent; a bare
+    // un-awaited promise can be cut off once the response is returned.
+    after(() =>
+      sendNotification(submission, config).catch((err) =>
+        console.error(`LOR notification failed for ${submission.id}`, err)
+      )
+    );
 
     return NextResponse.json({ ok: true, id: submission.id });
   } catch (err) {

@@ -1,3 +1,4 @@
+import { jsonLdHtml } from "@/lib/json-ld";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { BackToTop } from "@/components/ui/BackToTop";
@@ -16,12 +17,12 @@ import { LorSection } from "@/components/sections/LorSection";
 import { StructureSection } from "@/components/sections/StructureSection";
 import { Testimonials } from "@/components/sections/Testimonials";
 import { CTA } from "@/components/sections/CTA";
-import { PageViewTracker } from "@/components/ui/PageViewTracker";
 import type { ApplicationsConfig } from "@/lib/admin";
 import { kvGetCached, kvGetCachedOr } from "@/lib/kv-cached";
+import { kvGet } from "@/lib/kv";
 import { siteConfig } from "@/content/site";
-import { kvGet, kvSet } from "@/lib/kv";
 import { teamCategories, type TeamMember } from "@/data/team";
+import { TEAM_KEYS, syncRosterIfStale } from "@/lib/team-roster";
 import type { Event } from "@/content/events";
 import type { NewsItem } from "@/content/news";
 import type { Article } from "@/content/articles";
@@ -37,35 +38,14 @@ type GalleryManifest = { version: number; categories: GalleryCategory[]; images:
 // revalidateContent() so saves appear immediately rather than after the window.
 export const revalidate = 300;
 
-const TEAM_KEYS: Record<string, string> = {
-  central:        "team:central",
-  "campus-leads": "team:campus-leads",
-  heads:          "team:lcb-heads",
-  professionals:  "team:professionals",
-  initiatives:    "team:initiatives",
-};
-
-const CURRENT_ROSTER_VERSION = "2026-10-19-sync-v2";
-
 async function getTeamData(): Promise<Record<string, TeamMember[]>> {
   try {
-    const storedVersion = await kvGet<string | null>("meta:team-roster-version").catch(() => null);
-    if (storedVersion !== CURRENT_ROSTER_VERSION) {
-      // Sync static roster from bundled JSON into Redis
-      await Promise.all(
-        teamCategories.map(async (cat) => {
-          const key = TEAM_KEYS[cat.id];
-          if (key) {
-            await kvSet(key, cat.members);
-          }
-        })
-      );
-      await kvSet("meta:team-roster-version", CURRENT_ROSTER_VERSION);
-      return Object.fromEntries(teamCategories.map((c) => [c.id, c.members]));
-    }
-
+    // Merge the bundled roster into KV, keeping admin edits. Read straight from
+    // KV after a sync: the cached copies predate it.
+    const synced = await syncRosterIfStale();
+    const read = synced ? kvGet : kvGetCached;
     const entries = await Promise.all(
-      Object.entries(TEAM_KEYS).map(async ([id, key]) => [id, await kvGetCached<TeamMember[]>(key)] as const)
+      Object.entries(TEAM_KEYS).map(async ([id, key]) => [id, await read<TeamMember[]>(key)] as const)
     );
     return Object.fromEntries(entries);
   } catch (err) {
@@ -161,20 +141,19 @@ export default async function HomePage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }}
+        dangerouslySetInnerHTML={jsonLdHtml(orgJsonLd)}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
+        dangerouslySetInnerHTML={jsonLdHtml(websiteJsonLd)}
       />
       {eventsJsonLd.map((ev, i) => (
         <script
           key={i}
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(ev) }}
+          dangerouslySetInnerHTML={jsonLdHtml(ev)}
         />
       ))}
-      <PageViewTracker />
       <Navbar />
       <main className="relative">
         <Hero applicationsConfig={appsConfig} />

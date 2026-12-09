@@ -4,15 +4,15 @@ import { kvTag } from "./kv-cached";
 // Public pages are ISR-cached (see `revalidate` in each page). Admin writes call
 // this so edits appear immediately instead of waiting for the cache window.
 const PATHS_BY_CONTENT: Record<string, string[]> = {
-  articles:        ["/", "/forum"],
+  articles:        ["/", "/forum", "/sitemap.xml"],
   events:          ["/"],
-  news:            ["/"],
+  news:            ["/", "/sitemap.xml"],
   press:           ["/"],
   gallery:         ["/"],
   "story-gallery": ["/"],
   team:            ["/"],
   applications:    ["/"],
-  magazines:       ["/magazine"],
+  magazines:       ["/magazine", "/sitemap.xml"],
   lor:             ["/", "/lor/apply"],
   stats:           ["/", "/shout"],
 };
@@ -21,6 +21,7 @@ const PATHS_BY_CONTENT: Record<string, string[]> = {
 const DYNAMIC_SEGMENTS: Record<string, string[]> = {
   articles:  ["/forum/[id]"],
   magazines: ["/magazine/[id]"],
+  news:      ["/news/[id]"],
 };
 
 // KV documents each content type owns. Public pages read these through

@@ -1,19 +1,11 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { getRedis, kvIncr } from "@/lib/kv";
 import { rateLimit, getClientIp } from "@/lib/rate-limit";
 
+// The single visit counter. One POST per browser session (FooterLive) bumps the
+// all-time total shown in the footer and today's count shown in admin analytics.
 const KEY = "stats:pageviews";
-
-async function getRedis() {
-  if (!process.env.UPSTASH_REDIS_REST_URL || !process.env.UPSTASH_REDIS_REST_TOKEN) {
-    return null;
-  }
-  const { Redis } = await import("@upstash/redis");
-  return new Redis({
-    url: process.env.UPSTASH_REDIS_REST_URL,
-    token: process.env.UPSTASH_REDIS_REST_TOKEN,
-  });
-}
 
 // GET — read current count (no increment)
 export async function GET() {
@@ -35,9 +27,8 @@ export async function POST(req: NextRequest) {
     const limit = await rateLimit(`ratelimit:pageview:${ip}`, 20, 60 * 60);
     if (!limit.allowed) return NextResponse.json({ count: null });
 
-    const redis = await getRedis();
-    if (!redis) return NextResponse.json({ count: null });
-    const count = await redis.incr(KEY);
+    const today = new Date().toISOString().slice(0, 10); // YYYY-MM-DD
+    const [count] = await Promise.all([kvIncr(KEY), kvIncr(`analytics:views:${today}`)]);
     return NextResponse.json({ count });
   } catch {
     return NextResponse.json({ count: null });

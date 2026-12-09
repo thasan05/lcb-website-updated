@@ -1,3 +1,4 @@
+import { jsonLdHtml } from "@/lib/json-ld";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
@@ -192,7 +193,7 @@ export default async function NewsStoryPage({
       {/* Schema.org NewsArticle JSON-LD */}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={jsonLdHtml(jsonLd)}
       />
 
       {/* Sticky Sub-Header */}
