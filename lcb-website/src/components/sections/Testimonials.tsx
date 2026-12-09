@@ -93,7 +93,7 @@ function MarqueeRow({
               </div>
               <div>
                 <p className="text-sm font-medium text-white">{t.name}</p>
-                <p className="text-xs text-white/45">{t.role}</p>
+                <p className="text-xs text-white/60">{t.role}</p>
               </div>
             </div>
           </article>

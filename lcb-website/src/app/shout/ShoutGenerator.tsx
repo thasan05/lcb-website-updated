@@ -1,5 +1,6 @@
 "use client";
 
+import { SubpageHeader } from "@/components/layout/SubpageHeader";
 import { useEffect, useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Download, Sparkles, RefreshCw, Check, Share2 } from "lucide-react";
@@ -56,7 +57,10 @@ function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
 /*  Milestones data                                                     */
 /* ------------------------------------------------------------------ */
 
-const MILESTONES = [
+export type Milestone = { value: string; label: string };
+
+// Fallback only; the page passes the live site stats.
+const MILESTONES: Milestone[] = [
   { value: "24K+", label: "Lives Impacted" },
   { value: "125+", label: "Campus Leads" },
   { value: "250+", label: "Sessions Hosted" },
@@ -67,7 +71,7 @@ const MILESTONES = [
 /*  Canvas card renderer                                                */
 /* ------------------------------------------------------------------ */
 
-function drawCard(canvas: HTMLCanvasElement, data: CardData, date: string) {
+function drawCard(canvas: HTMLCanvasElement, data: CardData, date: string, milestones: Milestone[]) {
   const W = 1680, H = 944;
   canvas.width = W;
   canvas.height = H;
@@ -180,7 +184,7 @@ function drawCard(canvas: HTMLCanvasElement, data: CardData, date: string) {
   lines.slice(0, 4).forEach((l, i) => ctx.fillText(l, 44*s, msgTop + i*lineH));
 
   // ── Milestones — footer copyright style, single centred line ────────
-  const msText = MILESTONES.map((m) => `${m.value} ${m.label}`).join("   ·   ");
+  const msText = milestones.map((m) => `${m.value} ${m.label}`).join("   ·   ");
   ctx.fillStyle = "rgba(255,255,255,0.22)";
   ctx.font = `400 ${9*s}px Inter, sans-serif`;
   ctx.textAlign = "center";
@@ -229,7 +233,7 @@ function drawCard(canvas: HTMLCanvasElement, data: CardData, date: string) {
 /*  Card Preview (DOM — live preview only)                             */
 /* ------------------------------------------------------------------ */
 
-function CardPreview({ data, date }: { data: CardData; date: string }) {
+function CardPreview({ data, date, milestones }: { data: CardData; date: string; milestones: Milestone[] }) {
   const displayMsg = `“${data.message || "Your outstanding contribution to the community has inspired everyone around you."}”`;
 
   return (
@@ -277,7 +281,7 @@ function CardPreview({ data, date }: { data: CardData; date: string }) {
 
       {/* Milestones — footer copyright style, single line */}
       <div style={{ position:"absolute", bottom:10, left:0, right:0, textAlign:"center", fontSize:9, fontWeight:400, color:"rgba(255,255,255,0.22)", letterSpacing:"0.06em" }}>
-        {MILESTONES.map((m, i) => (
+        {milestones.map((m, i) => (
           <span key={m.value}>{i > 0 && <span style={{ margin:"0 6px", opacity:0.4 }}>·</span>}<span style={{ fontWeight:600 }}>{m.value}</span> {m.label}</span>
         ))}
       </div>
@@ -305,7 +309,7 @@ function CardPreview({ data, date }: { data: CardData; date: string }) {
 /*  Main Generator                                                      */
 /* ------------------------------------------------------------------ */
 
-export function ShoutGenerator() {
+export function ShoutGenerator({ milestones = MILESTONES }: { milestones?: Milestone[] }) {
   const [downloaded, setDownloaded] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [date, setDate] = useState("");
@@ -334,7 +338,7 @@ export function ShoutGenerator() {
     setDownloading(true);
     try {
       const canvas = document.createElement("canvas");
-      drawCard(canvas, data, date);
+      drawCard(canvas, data, date, milestones);
       const link = document.createElement("a");
       link.download = `lcb-shoutout-${data.toName.replace(/\s+/g, "-").toLowerCase() || "card"}.png`;
       link.href = canvas.toDataURL("image/png");
@@ -353,7 +357,7 @@ export function ShoutGenerator() {
   const handleShare = async () => {
     if (!isReady) return;
     const canvas = document.createElement("canvas");
-    drawCard(canvas, data, date);
+    drawCard(canvas, data, date, milestones);
     canvas.toBlob(async (blob) => {
       if (!blob) return;
       const fname = `lcb-shoutout-${(data.toName || "card").replace(/\s+/g,"-").toLowerCase()}.png`;
@@ -378,21 +382,7 @@ export function ShoutGenerator() {
 
   return (
     <div className="min-h-screen bg-[rgb(4,6,20)] text-white">
-      {/* Mobile sticky back-nav */}
-      <header className="sticky top-0 z-50 border-b border-white/[0.06] bg-[rgb(4,6,20)]/90 backdrop-blur-xl sm:hidden">
-        <div className="flex items-center justify-between px-4 py-3">
-          <a
-            href="https://linkedincommunitybangladesh.com"
-            className="flex items-center gap-2 text-sm text-white/50 transition hover:text-white"
-          >
-            <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
-            </svg>
-            Back to LCB
-          </a>
-          <span className="text-xs font-bold uppercase tracking-widest text-white/30">Shout Out</span>
-        </div>
-      </header>
+      <SubpageHeader section="Shout Out" />
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
         <div className="absolute -left-32 -top-32 h-[600px] w-[600px] rounded-full blur-[120px]" style={{ background:"radial-gradient(circle, rgba(10,102,194,0.35) 0%, transparent 70%)" }} />
         <div className="absolute -right-24 top-1/3 h-[500px] w-[500px] rounded-full blur-[110px]" style={{ background:"radial-gradient(circle, rgba(34,211,238,0.18) 0%, transparent 70%)" }} />
@@ -400,7 +390,7 @@ export function ShoutGenerator() {
         <div className="absolute inset-0 opacity-[0.04]" style={{ backgroundImage:"linear-gradient(rgba(255,255,255,1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,1) 1px, transparent 1px)", backgroundSize:"48px 48px" }} />
       </div>
 
-      <div className="relative z-10 mx-auto max-w-[1320px] px-4 py-10 sm:px-6 sm:py-12">
+      <div id="main-content" role="main" className="relative z-10 mx-auto max-w-[1320px] px-4 py-10 sm:px-6 sm:py-12">
         <motion.div initial={{ opacity:0, y:20 }} animate={{ opacity:1, y:0 }} transition={{ duration:0.5 }} className="mb-12 flex flex-col items-center text-center">
           <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-white/50">
             <span className="relative flex h-1.5 w-1.5">
@@ -425,43 +415,43 @@ export function ShoutGenerator() {
           <motion.div initial={{ opacity:0, x:-20 }} animate={{ opacity:1, x:0 }} transition={{ duration:0.5, delay:0.1 }} className="flex flex-col gap-6 order-2 lg:order-1">
             {/* Recipient */}
             <fieldset className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-5">
-              <legend className="mb-4 px-1 text-xs font-semibold uppercase tracking-widest text-white/35">Recipient</legend>
+              <legend className="mb-4 px-1 text-xs font-semibold uppercase tracking-widest text-white/55">Recipient</legend>
               <div className="flex flex-col gap-3">
                 <div>
                   <label className="mb-1.5 block text-xs font-medium text-white/50">Full Name <span className="text-cyan-400">*</span></label>
                   <input type="text" value={data.toName} onChange={(e) => set("toName", e.target.value)} maxLength={40} placeholder="e.g. Tanvir Hasan"
-                    className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5 text-base text-white placeholder-white/20 outline-none transition focus:border-[#0a66c2]/60 focus:bg-white/[0.06] focus:ring-2 focus:ring-[#0a66c2]/20" />
+                    className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5 text-base text-white placeholder-white/45 outline-none transition focus:border-[#0a66c2]/60 focus:bg-white/[0.06] focus:ring-2 focus:ring-[#0a66c2]/20" />
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-white/50">Role / Title <span className="text-white/20">(optional)</span></label>
+                  <label className="mb-1.5 block text-xs font-medium text-white/50">Role / Title <span className="text-white/50">(optional)</span></label>
                   <input type="text" value={data.toTitle} onChange={(e) => set("toTitle", e.target.value)} maxLength={60} placeholder="e.g. Campus Lead, AIUB"
-                    className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5 text-base text-white placeholder-white/20 outline-none transition focus:border-[#0a66c2]/60 focus:bg-white/[0.06] focus:ring-2 focus:ring-[#0a66c2]/20" />
+                    className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5 text-base text-white placeholder-white/45 outline-none transition focus:border-[#0a66c2]/60 focus:bg-white/[0.06] focus:ring-2 focus:ring-[#0a66c2]/20" />
                 </div>
               </div>
             </fieldset>
 
             {/* Message */}
             <fieldset className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-5">
-              <legend className="mb-4 px-1 text-xs font-semibold uppercase tracking-widest text-white/35">Message</legend>
+              <legend className="mb-4 px-1 text-xs font-semibold uppercase tracking-widest text-white/55">Message</legend>
               <textarea value={data.message} onChange={(e) => set("message", e.target.value)} rows={4} maxLength={240}
                 placeholder="Your outstanding effort for ensuring business in critical time..."
-                className="w-full resize-none rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-base text-white placeholder-white/20 outline-none transition focus:border-[#0a66c2]/60 focus:bg-white/[0.06] focus:ring-2 focus:ring-[#0a66c2]/20" />
-              <div className="mt-1.5 text-right text-[11px] text-white/20">{data.message.length}/240</div>
+                className="w-full resize-none rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-base text-white placeholder-white/45 outline-none transition focus:border-[#0a66c2]/60 focus:bg-white/[0.06] focus:ring-2 focus:ring-[#0a66c2]/20" />
+              <div className="mt-1.5 text-right text-[11px] text-white/50">{data.message.length}/240</div>
             </fieldset>
 
             {/* From */}
             <fieldset className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-5">
-              <legend className="mb-4 px-1 text-xs font-semibold uppercase tracking-widest text-white/35">From</legend>
+              <legend className="mb-4 px-1 text-xs font-semibold uppercase tracking-widest text-white/55">From</legend>
               <div className="flex flex-col gap-3">
                 <div>
                   <label className="mb-1.5 block text-xs font-medium text-white/50">Your Name <span className="text-cyan-400">*</span></label>
                   <input type="text" value={data.fromName} onChange={(e) => set("fromName", e.target.value)} maxLength={40} placeholder="e.g. Altaf Hossain Raju"
-                    className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5 text-base text-white placeholder-white/20 outline-none transition focus:border-[#0a66c2]/60 focus:bg-white/[0.06] focus:ring-2 focus:ring-[#0a66c2]/20" />
+                    className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5 text-base text-white placeholder-white/45 outline-none transition focus:border-[#0a66c2]/60 focus:bg-white/[0.06] focus:ring-2 focus:ring-[#0a66c2]/20" />
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-white/50">Your Role / Title <span className="text-white/20">(optional)</span></label>
+                  <label className="mb-1.5 block text-xs font-medium text-white/50">Your Role / Title <span className="text-white/50">(optional)</span></label>
                   <input type="text" value={data.fromTitle} onChange={(e) => set("fromTitle", e.target.value)} maxLength={60} placeholder="e.g. President, LCB"
-                    className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5 text-base text-white placeholder-white/20 outline-none transition focus:border-[#0a66c2]/60 focus:bg-white/[0.06] focus:ring-2 focus:ring-[#0a66c2]/20" />
+                    className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5 text-base text-white placeholder-white/45 outline-none transition focus:border-[#0a66c2]/60 focus:bg-white/[0.06] focus:ring-2 focus:ring-[#0a66c2]/20" />
                 </div>
               </div>
             </fieldset>
@@ -498,12 +488,12 @@ export function ShoutGenerator() {
               </button>
             </div>
 
-            {!isReady && <p className="text-center text-xs text-white/25">Fill in name, message, and sender to enable download.</p>}
+            {!isReady && <p className="text-center text-xs text-white/50">Fill in name, message, and sender to enable download.</p>}
           </motion.div>
 
           {/* Card Preview — shown first on mobile via order-1 */}
           <motion.div initial={{ opacity:0, x:20 }} animate={{ opacity:1, x:0 }} transition={{ duration:0.5, delay:0.15 }} className="flex flex-col gap-4 order-1 lg:order-2">
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-white/30">
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-white/55">
               <Sparkles className="h-3.5 w-3.5" /> Live Preview
             </div>
             {/* Responsive wrapper: scales the 840×472 card to fit any container */}
@@ -515,17 +505,17 @@ export function ShoutGenerator() {
                   transformOrigin:"top left",
                   transform:`scale(${previewScale})`,
                 }}>
-                  <CardPreview data={data} date={date} />
+                  <CardPreview data={data} date={date} milestones={milestones} />
                 </div>
               </div>
             </div>
-            <p className="text-xs text-white/25">Card exports at 1680 × 944 px — optimised for LinkedIn posts, emails, and banners.</p>
+            <p className="text-xs text-white/50">Card exports at 1680 × 944 px — optimised for LinkedIn posts, emails, and banners.</p>
           </motion.div>
         </div>
 
         {/* Footer */}
         <footer className="mt-12 border-t border-white/[0.06] pt-6">
-          <div className="flex flex-col items-start justify-between gap-4 text-xs text-white/40 sm:flex-row sm:items-center">
+          <div className="flex flex-col items-start justify-between gap-4 text-xs text-white/60 sm:flex-row sm:items-center">
             <p>© {new Date().getFullYear()} LinkedIn Community Bangladesh. All rights reserved.</p>
             <FooterLive />
           </div>

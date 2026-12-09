@@ -4,11 +4,15 @@ import type { NextConfig } from "next";
 // next/font/google self-hosts fonts at build time → no external font CDN needed.
 // @vercel/analytics connects to va.vercel-insights.com.
 // Admin direct-uploads go to api.cloudinary.com.
+const isDev = process.env.NODE_ENV !== "production";
+
 const CSP = [
   "default-src 'self'",
   // Next.js App Router inlines hydration scripts — unsafe-inline required
   // until nonce-based CSP is wired through middleware (future hardening).
-  "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+  // A nonce-based CSP would force every page to render dynamically (no ISR),
+  // so inline stays. 'unsafe-eval' is only needed by React's dev tooling.
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval' https://va.vercel-scripts.com" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   [
     "img-src 'self' data: blob:",
@@ -42,7 +46,7 @@ const securityHeaders = [
   // Disable unused platform APIs
   {
     key:   "Permissions-Policy",
-    value: "camera=(), microphone=(), geolocation=(), interest-cohort=()",
+    value: "camera=(), microphone=(), geolocation=()",
   },
   // Force HTTPS for 2 years, include subdomains, submit to preload list
   {
@@ -66,6 +70,11 @@ const nextConfig: NextConfig = {
       {
         source: "/og.png",
         destination: "/opengraph-image",
+      },
+      // Crawlers and older clients request /favicon.ico regardless of <link rel=icon>.
+      {
+        source: "/favicon.ico",
+        destination: "/icon",
       },
       {
         source: "/news/:id/og.jpg",
@@ -117,7 +126,7 @@ const nextConfig: NextConfig = {
             key: "Content-Security-Policy",
             value: [
               "default-src 'self'",
-              "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+              "script-src 'self' 'unsafe-inline'",
               "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
               "img-src 'self' data: blob:",
               "font-src 'self' data: https://fonts.gstatic.com",

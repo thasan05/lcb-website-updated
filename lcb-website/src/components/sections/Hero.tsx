@@ -7,6 +7,7 @@ import { ArrowDown, ArrowUpRight, X } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { siteConfig } from "@/content/site";
 import type { ApplicationsConfig } from "@/lib/admin";
+import type { Stat } from "@/content/stats";
 import { useLenis } from "@/components/motion/SmoothScroll";
 
 // Lazy-load decorative bg components — don't block hero text paint
@@ -17,9 +18,11 @@ const Spotlight    = dynamic(() => import("@/components/background/Spotlight").t
 
 type HeroProps = {
   applicationsConfig?: ApplicationsConfig;
+  /** Headline numbers, shared with the Stats section so they never disagree. */
+  stats?: Stat[];
 };
 
-export function Hero({ applicationsConfig }: HeroProps) {
+export function Hero({ applicationsConfig, stats = [] }: HeroProps) {
   const [showClosedModal, setShowClosedModal] = useState<"campus" | "central" | null>(null);
   const heroRef = useRef<HTMLDivElement>(null);
   const { scrollTo } = useLenis();
@@ -69,7 +72,7 @@ export function Hero({ applicationsConfig }: HeroProps) {
 
           {/* Headline — Apple typography scale */}
           <h1
-            className="hero-anim mt-8 font-display text-[clamp(2.75rem,7.5vw,5.5rem)] font-bold tracking-tight text-gradient-hero [text-wrap:balance] leading-[1.08]"
+            className="hero-rise mt-8 font-display text-[clamp(2.75rem,7.5vw,5.5rem)] font-bold tracking-tight text-gradient-hero [text-wrap:balance] leading-[1.08]"
             style={{ animationDelay: "0.15s" }}
           >
             Where Bangladesh&apos;s
@@ -80,7 +83,7 @@ export function Hero({ applicationsConfig }: HeroProps) {
 
           {/* Subhead */}
           <p
-            className="hero-anim mt-7 max-w-2xl text-balance text-lg leading-relaxed text-white/60 sm:text-xl font-normal"
+            className="hero-rise mt-7 max-w-2xl text-balance text-lg leading-relaxed text-white/60 sm:text-xl font-normal"
             style={{ animationDelay: "0.3s" }}
           >
             A nationwide movement helping students and young professionals build networks, gain opportunities, and grow into future-ready leaders.
@@ -148,13 +151,15 @@ export function Hero({ applicationsConfig }: HeroProps) {
 
           {/* Floating stat ticker — Apple subtle pill row */}
           <div
-            className="hero-anim mt-16 grid grid-cols-2 justify-items-center gap-x-8 gap-y-3.5 text-xs uppercase tracking-[0.2em] text-white/45 sm:flex sm:flex-wrap sm:gap-x-12"
+            className="hero-anim mt-16 flex flex-wrap justify-center gap-x-6 gap-y-3 text-xs uppercase tracking-[0.14em] text-white/60 sm:gap-x-12 sm:tracking-[0.2em]"
             style={{ animationDelay: "0.6s" }}
           >
-            <span className="flex items-center gap-2"><Dot /> 24K+ Members</span>
-            <span className="flex items-center gap-2"><Dot /> 40+ Campus Leads</span>
-            <span className="flex items-center gap-2"><Dot /> 192+ Career Sessions</span>
-            <span className="flex items-center gap-2"><Dot /> Nationwide Network</span>
+            {stats.map((s) => (
+              <span key={s.label} className="flex items-center gap-2 whitespace-nowrap">
+                <Dot /> {s.value}{s.suffix} {s.label}
+              </span>
+            ))}
+            <span className="flex items-center gap-2 whitespace-nowrap"><Dot /> Nationwide Network</span>
           </div>
         </motion.div>
 
@@ -162,7 +167,7 @@ export function Hero({ applicationsConfig }: HeroProps) {
         <button
           type="button"
           onClick={() => scrollTo("#story", { offset: -70, duration: 1.4 })}
-          className="hero-anim absolute inset-x-0 bottom-8 hidden flex-col items-center gap-2 text-[10px] uppercase tracking-[0.25em] text-white/35 transition-colors hover:text-white/80 md:flex focus-ring rounded-full py-1"
+          className="hero-anim absolute inset-x-0 bottom-8 hidden flex-col items-center gap-2 text-[10px] uppercase tracking-[0.25em] text-white/60 transition-colors hover:text-white/90 [@media(min-width:768px)_and_(min-height:1000px)]:flex focus-ring rounded-full py-1"
           style={{ animationDelay: "0.8s" }}
         >
           <span>Scroll to explore</span>
@@ -247,7 +252,7 @@ function ClosedModal({ type, onClose }: { type: "campus" | "central"; onClose: (
         <button
           type="button"
           onClick={onClose}
-          className="mt-3 w-full rounded-full py-2.5 text-xs text-white/40 transition-colors hover:text-white/70"
+          className="mt-3 w-full rounded-full py-2.5 text-xs text-white/60 transition-colors hover:text-white/70"
         >
           Dismiss
         </button>

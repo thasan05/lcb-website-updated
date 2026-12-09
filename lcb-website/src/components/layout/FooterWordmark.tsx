@@ -24,13 +24,15 @@ export function FooterWordmark() {
     <div ref={ref} aria-hidden className="relative select-none">
 
       {/* ── Mobile ───────────────────────────────────────────────────────── */}
-      <div className="overflow-hidden sm:hidden">
+      {/* pb on the text + matching -mb on the clip box: descenders (y, g) stay
+          inside the overflow-hidden mask without loosening the line stack. */}
+      <div className="-mb-[0.18em] overflow-hidden text-[clamp(4rem,22vw,7rem)] sm:hidden">
         <motion.div
           initial={{ y: "110%" }}
           animate={inView ? { y: "0%" } : { y: "110%" }}
           transition={{ duration: 1.0, delay: 0.05, ease }}
         >
-          <span className="block font-display font-bold leading-[0.88] tracking-[-0.05em] text-gradient-editorial opacity-[0.85] text-[clamp(4rem,22vw,7rem)]">
+          <span className="block font-display font-bold leading-[0.88] tracking-[-0.05em] text-gradient-editorial opacity-[0.85] pb-[0.18em]">
             LCB
           </span>
         </motion.div>
@@ -39,7 +41,7 @@ export function FooterWordmark() {
       {/* ── Desktop: staggered word clip reveal ──────────────────────────── */}
       <div className="hidden overflow-x-hidden sm:block">
         {WORDS.map((word, i) => (
-          <div key={word} className="overflow-hidden">
+          <div key={word} className="-mb-[0.18em] overflow-hidden text-[clamp(4rem,16vw,14rem)]">
             <motion.div
               initial={{ y: "108%" }}
               animate={inView ? { y: "0%" } : { y: "108%" }}
@@ -49,7 +51,7 @@ export function FooterWordmark() {
                 ease,
               }}
             >
-              <span className="block font-display font-bold leading-[0.88] tracking-[-0.05em] text-gradient-editorial opacity-[0.85] text-[clamp(4rem,16vw,14rem)]">
+              <span className="block font-display font-bold leading-[0.88] tracking-[-0.05em] text-gradient-editorial opacity-[0.85] pb-[0.18em]">
                 {word}
               </span>
             </motion.div>

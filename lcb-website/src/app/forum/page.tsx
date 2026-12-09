@@ -1,5 +1,4 @@
-import Image from "next/image";
-import Link from "next/link";
+import { SubpageHeader } from "@/components/layout/SubpageHeader";
 import { kvGetCached } from "@/lib/kv-cached";
 import { siteConfig } from "@/content/site";
 import type { Article } from "@/content/articles";
@@ -10,9 +9,17 @@ import { BackToTop } from "@/components/ui/BackToTop";
 export const revalidate = 300;
 
 export const metadata = {
-  title: `Forum · ${siteConfig.shortName}`,
+  title: "Forum",
   description:
     "Thought leadership, career stories, and professional wisdom from Bangladesh's top professionals.",
+  alternates: { canonical: "/forum" },
+  openGraph: {
+    title: "LCB Forum",
+    description: "Thought leadership, career stories, and professional wisdom from Bangladesh's top professionals.",
+    url: `${siteConfig.url}/forum`,
+    siteName: siteConfig.name,
+    images: [{ url: siteConfig.ogImage, width: 1200, height: 630 }],
+  },
 };
 
 function ForumEmptyState() {
@@ -20,7 +27,7 @@ function ForumEmptyState() {
     <div className="flex flex-1 flex-col items-center justify-center py-32 text-center">
       <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-white/[0.08] bg-white/[0.03]">
         <svg
-          className="h-7 w-7 text-white/30"
+          className="h-7 w-7 text-white/55"
           fill="none"
           viewBox="0 0 24 24"
           stroke="currentColor"
@@ -34,7 +41,7 @@ function ForumEmptyState() {
         </svg>
       </div>
       <h2 className="text-lg font-semibold text-white/60">No articles yet</h2>
-      <p className="mt-2 text-sm text-white/35">
+      <p className="mt-2 text-sm text-white/55">
         The first thought leadership articles will appear here soon.
       </p>
     </div>
@@ -48,48 +55,10 @@ export default async function ForumPage() {
   return (
     <div className="flex min-h-screen flex-col bg-[rgb(var(--bg-base))] text-white">
       {/* Header */}
-      <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-[rgb(var(--bg-base))]/80 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-          {/* Brand */}
-          <Link href="/" className="flex items-center gap-3 focus-ring rounded-full pl-1">
-            <Image
-              src="/logo.svg"
-              alt="LCB — LinkedIn Community Bangladesh"
-              width={80}
-              height={24}
-              priority
-              className="h-6 w-auto"
-            />
-            <span className="hidden text-sm font-medium text-white/50 sm:block">
-              / Forum
-            </span>
-          </Link>
-
-          {/* Back link + CTA */}
-          <div className="flex items-center gap-3">
-            <a
-              href="https://linkedincommunitybangladesh.com"
-              className="hidden items-center gap-1.5 text-sm text-white/50 transition hover:text-white sm:flex"
-            >
-              <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
-              </svg>
-              Back to main site
-            </a>
-            <Link
-              href={siteConfig.socials.linkedin}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded-full bg-brand-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-600"
-            >
-              Join LCB
-            </Link>
-          </div>
-        </div>
-      </header>
+      <SubpageHeader section="Forum" />
 
       {/* Content */}
-      <main className="relative flex-1">
+      <main id="main-content" className="relative flex-1">
         <h1 className="sr-only">Forum — Thought Leadership &amp; Career Stories</h1>
         {/* Atmospheric top glow */}
         <div
@@ -110,7 +79,7 @@ export default async function ForumPage() {
 
       {/* Footer */}
       <footer className="border-t border-white/[0.06]">
-        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 px-4 py-8 text-xs text-white/40 sm:flex-row sm:items-center sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 px-4 py-8 text-xs text-white/60 sm:flex-row sm:items-center sm:px-6 lg:px-8">
           <p>© {new Date().getFullYear()} {siteConfig.shortName}. All rights reserved.</p>
           <FooterLive />
         </div>

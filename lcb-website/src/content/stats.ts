@@ -42,3 +42,12 @@ export const stats: Stat[] = [
     description: "The nation's first LinkedIn-based professional community.",
   },
 ];
+
+/**
+ * The campus-lead count comes from the live structure sheet (/structure), so
+ * the homepage never disagrees with it. Matched by label, which admins keep.
+ */
+export function withLiveCampusLeads(items: Stat[], campusLeads: number): Stat[] {
+  if (!(campusLeads > 0)) return items;
+  return items.map((s) => (/campus lead/i.test(s.label) ? { ...s, value: String(campusLeads) } : s));
+}

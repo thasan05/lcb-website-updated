@@ -23,7 +23,7 @@ export function Press({ items }: Props) {
             <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/[0.10] bg-white/[0.04]">
               <Newspaper className="h-3.5 w-3.5 text-white/50" />
             </span>
-            <span className="text-xs font-bold uppercase tracking-[0.22em] text-white/40">
+            <span className="text-xs font-bold uppercase tracking-[0.22em] text-white/60">
               LCB in Press
             </span>
           </div>
@@ -57,11 +57,11 @@ export function Press({ items }: Props) {
                   {item.headline}
                 </p>
                 {item.dateLabel && (
-                  <p className="mt-1.5 text-[11px] text-white/30">{item.dateLabel}</p>
+                  <p className="mt-1.5 text-[11px] text-white/55">{item.dateLabel}</p>
                 )}
               </div>
 
-              <ExternalLink className="relative z-10 mt-0.5 h-4 w-4 shrink-0 text-white/20 transition-all duration-300 group-hover:text-[#4F9CEB]/70 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              <ExternalLink className="relative z-10 mt-0.5 h-4 w-4 shrink-0 text-white/50 transition-all duration-300 group-hover:text-[#4F9CEB]/70 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </a>
           ))}
         </div>

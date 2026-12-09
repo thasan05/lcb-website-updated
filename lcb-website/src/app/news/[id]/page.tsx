@@ -1,3 +1,5 @@
+import { SubpageHeader } from "@/components/layout/SubpageHeader";
+import { jsonLdHtml } from "@/lib/json-ld";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
@@ -52,7 +54,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { id } = await params;
   const item = await getNewsItem(id);
-  if (!item) return { title: "News Not Found · LCB Newsroom" };
+  if (!item) return { title: "News not found · Newsroom" };
 
   const baseUrl = getBaseUrl();
   const pageUrl = `${baseUrl}/news/${item.id}`;
@@ -83,7 +85,7 @@ export async function generateMetadata({
 
   return {
     metadataBase: new URL(baseUrl),
-    title: `${item.title} · LCB Newsroom`,
+    title: `${item.title} · Newsroom`,
     description: broadDesc,
     category: item.category,
     authors: [{ name: "LinkedIn Community Bangladesh", url: baseUrl }],
@@ -192,63 +194,23 @@ export default async function NewsStoryPage({
       {/* Schema.org NewsArticle JSON-LD */}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={jsonLdHtml(jsonLd)}
       />
 
       {/* Sticky Sub-Header */}
-      <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-[#040614]/85 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-          <Link
-            href="/"
-            className="flex items-center gap-3 transition-opacity hover:opacity-80"
-          >
-            <Image
-              src="/logo.svg"
-              alt="LCB Logo"
-              width={80}
-              height={24}
-              priority
-              className="h-6 w-auto"
-            />
-            <span className="hidden text-xs uppercase tracking-[0.2em] text-white/40 sm:inline">
-              / Newsroom
-            </span>
-          </Link>
-
-          <div className="flex items-center gap-2.5">
-            <Link
-              href="/#news"
-              className="inline-flex items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.03] px-3.5 py-1.5 text-xs font-medium text-white/70 transition hover:border-white/[0.18] hover:bg-white/[0.08] hover:text-white"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              <span>All News</span>
-            </Link>
-          </div>
-        </div>
-      </header>
+      <SubpageHeader section="Newsroom" sectionHref="/#news" back={{ href: "/#news", label: "All news" }} />
 
       {/* Main Content Area */}
-      <main className="flex-1 pb-20">
+      <main id="main-content" className="flex-1 pb-20">
         <article className="mx-auto max-w-4xl px-4 pt-8 sm:px-6 lg:px-8">
           {/* Breadcrumb / Top Meta */}
-          <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-white/40">
+          <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-white/60">
             <div className="flex flex-wrap items-center gap-2.5">
-              <Link href="/" className="hover:text-white transition">Home</Link>
+              <Link href="/" className="inline-block py-1 transition hover:text-white">Home</Link>
               <span>/</span>
-              <Link href="/#news" className="hover:text-white transition">Newsroom</Link>
+              <Link href="/#news" className="inline-block py-1 transition hover:text-white">Newsroom</Link>
               <span>/</span>
               <span className="text-white/60">{item.category}</span>
-            </div>
-
-            {/* Quick Share pill */}
-            <div className="hidden sm:block">
-              <NewsShareButtons
-                url={pageUrl}
-                title={item.title}
-                category={item.category}
-                dateLabel={item.dateLabel}
-                summary={item.summary}
-              />
             </div>
           </div>
 
@@ -263,8 +225,8 @@ export default async function NewsStoryPage({
               </span>
             )}
             <span className="h-1 w-1 rounded-full bg-white/25" />
-            <span className="flex items-center gap-1.5 text-xs text-white/45">
-              <Calendar className="h-3.5 w-3.5 text-white/40" />
+            <span className="flex items-center gap-1.5 text-xs text-white/60">
+              <Calendar className="h-3.5 w-3.5 text-white/60" />
               {item.dateLabel}
             </span>
           </div>
@@ -281,7 +243,8 @@ export default async function NewsStoryPage({
                 src={item.image}
                 alt={item.title}
                 fill
-                priority
+                loading="eager"
+                fetchPriority="high"
                 sizes="(max-width: 896px) 100vw, 896px"
                 unoptimized={item.image.endsWith(".svg")}
                 className="object-cover"
@@ -301,7 +264,7 @@ export default async function NewsStoryPage({
           {/* Official Source Links */}
           {(item.social || item.href) && (
             <div className="mt-8 rounded-2xl border border-white/[0.07] bg-white/[0.02] p-5 sm:p-6">
-              <h3 className="text-xs uppercase tracking-[0.18em] text-white/40 mb-3">Official Posts & Sources</h3>
+              <h2 className="text-xs uppercase tracking-[0.18em] text-white/60 mb-3">Official Posts & Sources</h2>
               <div className="flex flex-wrap items-center gap-2.5">
                 {item.social?.linkedin && (
                   <a
@@ -389,11 +352,11 @@ export default async function NewsStoryPage({
               <div className="flex items-center justify-between">
                 <div>
                   <span className="text-xs uppercase tracking-[0.2em] text-brand-300">Continue Reading</span>
-                  <h3 className="mt-1 font-display text-2xl font-medium text-white">More from LCB Newsroom</h3>
+                  <h2 className="mt-1 font-display text-2xl font-medium text-white">More from LCB Newsroom</h2>
                 </div>
                 <Link
                   href="/#news"
-                  className="hidden sm:inline-flex items-center gap-1.5 text-xs text-white/50 hover:text-brand-300 transition"
+                  className="hidden min-h-6 items-center gap-1.5 text-xs text-white/50 transition hover:text-brand-300 sm:inline-flex"
                 >
                   <span>View all</span>
                   <ArrowUpRight className="h-3.5 w-3.5" />
@@ -417,14 +380,14 @@ export default async function NewsStoryPage({
                         className="object-cover transition-transform duration-500 group-hover:scale-105"
                       />
                     </div>
-                    <div className="mt-3 flex items-center gap-2 text-[10px] uppercase tracking-wider text-white/40">
+                    <div className="mt-3 flex items-center gap-2 text-[10px] uppercase tracking-wider text-white/60">
                       <span className="text-brand-300">{newsItem.category}</span>
                       <span>·</span>
                       <span>{newsItem.dateLabel}</span>
                     </div>
-                    <h4 className="mt-1.5 line-clamp-2 font-display text-sm font-medium text-white group-hover:text-brand-200 transition">
+                    <h3 className="mt-1.5 line-clamp-2 font-display text-sm font-medium text-white group-hover:text-brand-200 transition">
                       {newsItem.title}
-                    </h4>
+                    </h3>
                   </Link>
                 ))}
               </div>

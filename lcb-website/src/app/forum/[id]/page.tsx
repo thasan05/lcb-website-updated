@@ -1,6 +1,6 @@
+import { SubpageHeader } from "@/components/layout/SubpageHeader";
 import { notFound } from "next/navigation";
 import Image from "next/image";
-import Link from "next/link";
 import type { Metadata } from "next";
 import { kvGetCached } from "@/lib/kv-cached";
 import { siteConfig } from "@/content/site";
@@ -30,13 +30,13 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { id } = await params;
   const article = await getArticle(id);
-  if (!article) return { title: "Article Not Found · LCB Forum" };
+  if (!article) return { title: "Article not found · Forum" };
 
   const url    = `${FORUM_BASE}/${article.id}`;
   const images = article.coverImage ? [{ url: article.coverImage, width: 1200, height: 630 }] : [];
 
   return {
-    title:       `${article.title} · LCB Forum`,
+    title:       `${article.title} · Forum`,
     description: article.excerpt,
     openGraph: {
       title:       article.title,
@@ -79,49 +79,10 @@ export default async function ArticlePage({
   return (
     <div className="flex min-h-screen flex-col bg-[rgb(var(--bg-base,10,10,15))] text-white">
       {/* Header */}
-      <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-[#0a0a0f]/80 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-          <Link href="/" className="flex items-center gap-3 rounded-full pl-1">
-            <Image
-              src="/logo.svg"
-              alt="LCB"
-              width={80}
-              height={24}
-              priority
-              className="h-6 w-auto"
-            />
-            <span className="hidden text-sm font-medium text-white/50 sm:block">/ Forum</span>
-          </Link>
-          <div className="flex items-center gap-3">
-            <a
-              href="https://linkedincommunitybangladesh.com"
-              className="hidden items-center gap-1.5 text-sm text-white/50 transition hover:text-white sm:flex"
-            >
-              <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
-              </svg>
-              Back to main site
-            </a>
-            <a
-              href={`${FORUM_BASE}/`}
-              className="text-sm text-white/50 transition hover:text-white"
-            >
-              ← All articles
-            </a>
-            <a
-              href={siteConfig.socials.linkedin}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded-full bg-[#4F9CEB] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#3d8bd6]"
-            >
-              Join LCB
-            </a>
-          </div>
-        </div>
-      </header>
+      <SubpageHeader section="Forum" sectionHref={`${FORUM_BASE}/`} back={{ href: `${FORUM_BASE}/`, label: "All articles" }} />
 
       {/* Article */}
-      <main className="relative flex-1">
+      <main id="main-content" className="relative flex-1">
         {/* Top glow */}
         <div
           aria-hidden
@@ -143,7 +104,8 @@ export default async function ArticlePage({
                   fill
                   sizes="(max-width: 768px) 100vw, 768px"
                   className="object-cover"
-                  priority
+                  loading="eager"
+                  fetchPriority="high"
                 />
               </div>
             </div>
@@ -188,7 +150,7 @@ export default async function ArticlePage({
                   {article.authorCompany && ` · ${article.authorCompany}`}
                 </p>
               </div>
-              <span className="ml-4 hidden text-xs text-white/35 sm:block">{article.dateLabel}</span>
+              <span className="ml-4 hidden text-xs text-white/55 sm:block">{article.dateLabel}</span>
             </div>
 
             {/* Share buttons (client component) */}
@@ -207,7 +169,7 @@ export default async function ArticlePage({
           <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-white/[0.06] pt-8">
             <a
               href={`${FORUM_BASE}/`}
-              className="text-sm text-white/40 transition hover:text-white"
+              className="text-sm text-white/60 transition hover:text-white"
             >
               ← Back to Forum
             </a>
@@ -217,7 +179,7 @@ export default async function ArticlePage({
       </main>
 
       <footer className="border-t border-white/[0.06]">
-        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 px-4 py-8 text-xs text-white/40 sm:flex-row sm:items-center sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 px-4 py-8 text-xs text-white/60 sm:flex-row sm:items-center sm:px-6 lg:px-8">
           <p>© {new Date().getFullYear()} {siteConfig.shortName}. All rights reserved.</p>
           <FooterLive />
         </div>

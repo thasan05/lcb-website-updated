@@ -1,9 +1,12 @@
 import { ImageResponse } from "next/og";
+import { getSiteStats } from "@/lib/site-stats";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-export default function OGImage() {
+export default async function OGImage() {
+  const { items } = await getSiteStats();
+  const statLabels = [...items.slice(0, 3).map((s) => `${s.value}${s.suffix ?? ""} ${s.label}`), "Nationwide"];
   return new ImageResponse(
     (
       <div
@@ -107,7 +110,7 @@ export default function OGImage() {
               marginTop: 8,
             }}
           >
-            {["24K+ Members", "125+ Campus Leads", "250+ Career Sessions", "Nationwide"].map(
+            {statLabels.map(
               (s, i) => (
                 <div
                   key={i}

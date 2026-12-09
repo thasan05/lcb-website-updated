@@ -5,6 +5,15 @@ import type { Magazine } from "@/content/magazines";
 
 export const dynamic = "force-dynamic";
 
+const ALLOWED_PDF_HOSTS = new Set(["res.cloudinary.com"]);
+
+function isAllowedPdfUrl(url: URL): boolean {
+  if (url.protocol !== "https:" || url.port !== "" || url.username || url.password) return false;
+  if (!ALLOWED_PDF_HOSTS.has(url.hostname.toLowerCase())) return false;
+  const cloud = process.env.CLOUDINARY_CLOUD_NAME;
+  return !cloud || url.pathname.startsWith(`/${cloud}/`);
+}
+
 /**
  * Fetches the magazine PDF from Cloudinary and re-serves it with
  * Content-Disposition: inline so Chrome renders it in an <iframe>
@@ -32,23 +41,14 @@ export async function GET(
       return NextResponse.json({ error: "Insecure protocol" }, { status: 400 });
     }
 
-    // Disallow loopback, private RFC-1918, link-local, and cloud metadata addresses
-    const host = parsedUrl.hostname.toLowerCase();
-    if (
-      host === "localhost" ||
-      host === "127.0.0.1" ||
-      host === "::1" ||
-      host === "169.254.169.254" ||
-      host.startsWith("10.") ||
-      host.startsWith("192.168.") ||
-      host.startsWith("172.16.") ||
-      host.endsWith(".internal") ||
-      host.endsWith(".local")
-    ) {
+    // Allowlist, not denylist: magazine PDFs are uploaded to Cloudinary, so the
+    // proxy only ever fetches from there (and only from our own cloud when set).
+    if (!isAllowedPdfUrl(parsedUrl)) {
       return NextResponse.json({ error: "Forbidden upstream host" }, { status: 403 });
     }
 
-    const upstream = await fetch(parsedUrl.toString());
+    // redirect: "error" stops an allowed host from bouncing us somewhere else.
+    const upstream = await fetch(parsedUrl.toString(), { redirect: "error" });
     if (!upstream.ok) {
       return NextResponse.json(
         { error: "PDF unavailable", status: upstream.status },

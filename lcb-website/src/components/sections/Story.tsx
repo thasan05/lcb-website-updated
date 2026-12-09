@@ -89,7 +89,7 @@ export function Story({ items }: { items?: GalleryItem[] }) {
             </h2>
             <div className="mt-8 flex items-center gap-3">
               <span className="h-px w-10 bg-gradient-to-r from-brand-400 to-transparent" />
-              <span className="text-[11px] uppercase tracking-[0.22em] text-white/40">
+              <span className="text-[11px] uppercase tracking-[0.22em] text-white/60">
                 Est. 2017 · Nationwide Movement
               </span>
             </div>
@@ -123,7 +123,6 @@ export function Story({ items }: { items?: GalleryItem[] }) {
             <CyclingImage
               item={featured}
               sizes="(max-width: 1024px) 100vw, 1200px"
-              priority
               hover
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/30 to-transparent" />
@@ -232,7 +231,7 @@ export function Story({ items }: { items?: GalleryItem[] }) {
         {/* University marquee strip — Apple-style clean ticker */}
         <FadeIn className="mt-24 overflow-hidden lg:mt-32">
           <div className="flex items-center gap-6">
-            <span className="shrink-0 text-[11px] uppercase tracking-[0.22em] text-white/40">
+            <span className="shrink-0 text-[11px] uppercase tracking-[0.22em] text-white/60">
               On campus at
             </span>
             <div className="h-px flex-1 bg-gradient-to-r from-white/10 to-transparent" />
@@ -248,7 +247,7 @@ export function Story({ items }: { items?: GalleryItem[] }) {
                 {[...universities, ...universities].map((u, i) => (
                   <span
                     key={`u-${i}`}
-                    className="shrink-0 font-display text-2xl font-medium tracking-tight text-white/40 transition-colors hover:text-white sm:text-3xl"
+                    className="shrink-0 font-display text-2xl font-medium tracking-tight text-white/60 transition-colors hover:text-white sm:text-3xl"
                   >
                     {u}
                   </span>
@@ -265,7 +264,7 @@ export function Story({ items }: { items?: GalleryItem[] }) {
             <p className="font-display text-[clamp(1.5rem,3vw,2.25rem)] font-medium text-white [text-wrap:balance] leading-snug">
               &ldquo;A movement, not a meetup. You can feel it in every session, every post, every introduction.&rdquo;
             </p>
-            <p className="mt-6 text-xs uppercase tracking-[0.22em] text-white/45">
+            <p className="mt-6 text-xs uppercase tracking-[0.22em] text-white/60">
               Tanvir Hasan · Campus Lead · AIUB
             </p>
           </div>

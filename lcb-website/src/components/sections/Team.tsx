@@ -111,7 +111,7 @@ export function Team({ liveMembers = {} }: Props) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.25 }}
-            className="mt-4 text-center text-sm text-white/40"
+            className="mt-4 text-center text-sm text-white/60"
           >
             {activeCategory.description}
           </motion.p>
@@ -166,7 +166,7 @@ export function Team({ liveMembers = {} }: Props) {
             <button
               type="button"
               onClick={() => setShowAll(false)}
-              className="inline-flex items-center gap-2 rounded-full border border-white/[0.08] px-6 py-2.5 text-sm text-white/35 transition-colors hover:text-white/60"
+              className="inline-flex items-center gap-2 rounded-full border border-white/[0.08] px-6 py-2.5 text-sm text-white/55 transition-colors hover:text-white/60"
             >
               Show less
             </button>
@@ -185,7 +185,7 @@ export function Team({ liveMembers = {} }: Props) {
               />
               <div className="relative flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
                 <div>
-                  <p className="text-xs uppercase tracking-[0.18em] text-white/40">
+                  <p className="text-xs uppercase tracking-[0.18em] text-white/60">
                     Grow the movement
                   </p>
                   <h3 className="mt-2 font-display text-xl font-medium text-gradient-editorial">

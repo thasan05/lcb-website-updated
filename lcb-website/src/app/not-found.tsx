@@ -1,8 +1,7 @@
 import Link from "next/link";
-import { siteConfig } from "@/content/site";
 
 export const metadata = {
-  title: `Page not found · ${siteConfig.shortName}`,
+  title: "Page not found",
   robots: { index: false, follow: true },
 };
 
@@ -19,10 +18,10 @@ const LINKS = [
  */
 export default function NotFound() {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-[rgb(var(--bg-base))] px-6 text-center text-white">
+    <main id="main-content" className="flex min-h-screen flex-col items-center justify-center bg-[rgb(var(--bg-base))] px-6 text-center text-white">
       <p className="font-mono text-sm tracking-widest text-brand-400">404</p>
       <h1 className="mt-3 text-3xl font-bold sm:text-4xl">This page doesn&apos;t exist</h1>
-      <p className="mt-3 max-w-md text-sm text-white/45">
+      <p className="mt-3 max-w-md text-sm text-white/60">
         The link may be outdated, or the page may have moved. Here&apos;s where you can go instead.
       </p>
 
@@ -37,6 +36,6 @@ export default function NotFound() {
           </Link>
         ))}
       </nav>
-    </div>
+    </main>
   );
 }

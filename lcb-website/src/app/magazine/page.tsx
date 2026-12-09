@@ -1,5 +1,5 @@
+import { SubpageHeader } from "@/components/layout/SubpageHeader";
 import Image from "next/image";
-import Link from "next/link";
 import type { Metadata } from "next";
 import { kvGetCached } from "@/lib/kv-cached";
 import { siteConfig } from "@/content/site";
@@ -9,13 +9,16 @@ import { FooterLive } from "@/components/layout/FooterLive";
 export const revalidate = 300;
 
 export const metadata: Metadata = {
-  title: "Magazine · LinkedIn Community Bangladesh",
+  title: "Magazine",
   description: "Browse and read all issues of the LCB Magazine — monthly insights from Bangladesh's professional community.",
   openGraph: {
     title: "LCB Magazine",
     description: "Monthly magazine from LinkedIn Community Bangladesh",
     siteName: "LCB Magazine",
+    url: `${siteConfig.url}/magazine`,
+    images: [{ url: siteConfig.ogImage, width: 1200, height: 630 }],
   },
+  alternates: { canonical: "/magazine" },
 };
 
 const MAGAZINE_BASE = "https://magazine.linkedincommunitybangladesh.com";
@@ -62,7 +65,7 @@ function MagazineCard({ mag }: { mag: Magazine }) {
             >
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
             </svg>
-            <p className="text-xs text-white/20 font-medium tracking-widest uppercase">LCB</p>
+            <p className="text-xs text-white/50 font-medium tracking-widest uppercase">LCB</p>
           </div>
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-[#040614]/80 via-transparent to-transparent" />
@@ -96,22 +99,7 @@ export default async function MagazinePage() {
   return (
     <div className="flex min-h-screen flex-col bg-[rgb(var(--bg-base,10,10,15))] text-white">
       {/* Header */}
-      <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-[#0a0a0f]/80 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-          <Link href="/" className="flex items-center gap-3 rounded-full pl-1">
-            <Image src="/logo.svg" alt="LCB" width={80} height={24} priority className="h-6 w-auto" />
-            <span className="hidden text-sm font-medium text-white/50 sm:block">/ Magazine</span>
-          </Link>
-          <a
-            href={siteConfig.socials.linkedin}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="rounded-full bg-[#4F9CEB] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#3d8bd6]"
-          >
-            Join LCB
-          </a>
-        </div>
-      </header>
+      <SubpageHeader section="Magazine" />
 
       {/* Hero */}
       <section className="relative overflow-hidden border-b border-white/[0.06]">
@@ -135,7 +123,7 @@ export default async function MagazinePage() {
       </section>
 
       {/* Grid */}
-      <main className="flex-1">
+      <main id="main-content" className="flex-1">
         <div className="mx-auto max-w-7xl px-4 py-8 sm:py-12 sm:px-6 lg:px-8">
           {magazines.length === 0 ? (
             <div className="py-24 text-center">
@@ -148,7 +136,7 @@ export default async function MagazinePage() {
               >
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
               </svg>
-              <p className="text-white/30">First issue coming soon.</p>
+              <p className="text-white/55">First issue coming soon.</p>
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-3 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
@@ -161,7 +149,7 @@ export default async function MagazinePage() {
       </main>
 
       <footer className="border-t border-white/[0.06]">
-        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 px-4 py-8 text-xs text-white/40 sm:flex-row sm:items-center sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 px-4 py-8 text-xs text-white/60 sm:flex-row sm:items-center sm:px-6 lg:px-8">
           <p>© {new Date().getFullYear()} {siteConfig.shortName}. All rights reserved.</p>
           <FooterLive />
         </div>

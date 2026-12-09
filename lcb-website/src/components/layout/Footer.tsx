@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Linkedin, Facebook, Users, Instagram } from "lucide-react";
 import { siteConfig, navigation } from "@/content/site";
@@ -43,10 +44,8 @@ export function Footer() {
           {/* Left: tagline */}
           <div className="md:col-span-5">
             <div className="flex items-center gap-3">
-              <span className="relative flex h-9 w-9 items-center justify-center rounded-lg bg-brand-500 shadow-glow">
-                <span className="font-display text-sm font-bold text-white">in</span>
-                <span className="pointer-events-none absolute inset-0 rounded-lg bg-gradient-to-b from-white/30 to-transparent mix-blend-overlay" />
-              </span>
+              {/* LCB's own mark, not LinkedIn's "in" logo (LinkedIn brand rules). */}
+              <Image src="/logo.svg" alt="" width={80} height={24} className="h-7 w-auto" />
               <span className="font-display text-lg font-medium tracking-tight text-white">
                 LinkedIn Community Bangladesh
               </span>
@@ -110,14 +109,14 @@ export function Footer() {
 
           {/* Middle: nav */}
           <div className="md:col-span-3">
-            <h3 className="mb-5 text-xs font-medium uppercase tracking-[0.18em] text-white/40">
+            <h3 className="mb-5 text-xs font-medium uppercase tracking-[0.18em] text-white/60">
               Explore
             </h3>
 
             <ul className="space-y-3">
               {navigation.map((item) => {
                 const isExternal = item.href.startsWith("http");
-                const cls = "group inline-flex items-center gap-2 text-[15px] text-white/70 transition-colors hover:text-white";
+                const cls = "group inline-flex min-h-6 items-center gap-2 text-[15px] text-white/70 transition-colors hover:text-white";
                 const inner = <><span className="h-px w-3 bg-white/30 transition-all duration-300 group-hover:w-6 group-hover:bg-brand-400" />{item.label}</>;
                 return (
                   <li key={item.href}>
@@ -134,7 +133,7 @@ export function Footer() {
 
           {/* Right: contact */}
           <div className="md:col-span-4">
-            <h3 className="mb-5 text-xs font-medium uppercase tracking-[0.18em] text-white/40">
+            <h3 className="mb-5 text-xs font-medium uppercase tracking-[0.18em] text-white/60">
               Get in touch
             </h3>
 
@@ -142,7 +141,7 @@ export function Footer() {
               <li>
                 <Link
                   href={`mailto:${siteConfig.contact.email}`}
-                  className="text-[15px] text-white/70 transition-colors hover:text-white"
+                  className="inline-flex min-h-6 items-center break-all text-[15px] text-white/70 transition-colors hover:text-white"
                 >
                   {siteConfig.contact.email}
                 </Link>
@@ -156,7 +155,7 @@ export function Footer() {
         </div>
 
         {/* Bottom bar */}
-        <div className="mt-16 flex flex-col items-start justify-between gap-4 border-t border-white/[0.06] py-8 text-xs text-white/40 sm:flex-row sm:items-center">
+        <div className="mt-16 flex flex-col items-start justify-between gap-4 border-t border-white/[0.06] py-8 text-xs text-white/60 sm:flex-row sm:items-center">
           <p>
             © {new Date().getFullYear()} {siteConfig.shortName}. All rights reserved.
           </p>

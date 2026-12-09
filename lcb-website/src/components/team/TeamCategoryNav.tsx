@@ -49,7 +49,7 @@ export function TeamCategoryNav({
                   "rounded-full px-1.5 py-0.5 text-[10px] font-semibold tabular-nums leading-none transition-colors duration-200",
                   isActive
                     ? "bg-white/20 text-white"
-                    : "bg-white/[0.06] text-white/40"
+                    : "bg-white/[0.06] text-white/60"
                 )}
               >
                 {count}

@@ -68,7 +68,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               <button
                 type="button"
                 onClick={() => dismiss(t.id)}
-                className="ml-1 text-white/30 hover:text-white/70 transition-colors"
+                className="ml-1 text-white/55 hover:text-white/70 transition-colors"
               >
                 <X className="h-3.5 w-3.5" />
               </button>

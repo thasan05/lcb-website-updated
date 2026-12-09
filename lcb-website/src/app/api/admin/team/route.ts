@@ -1,21 +1,11 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { kvGet, kvSet, kvUpdate } from "@/lib/kv";
+import { kvGet, kvUpdate } from "@/lib/kv";
 import { revalidateContent } from "@/lib/revalidate";
 import { isValidId, parseBody, errorResponse, firstIssue } from "@/lib/api-validation";
-import { teamCategories } from "@/data/team";
+import { TEAM_KEYS as CATEGORY_KEYS, syncRosterIfStale, forceSyncRoster, markAdminEdited } from "@/lib/team-roster";
 
 const MAX_BODY_BYTES = 32 * 1024; // 32 KB
-
-const CURRENT_ROSTER_VERSION = "2026-10-19-sync-v2";
-
-const CATEGORY_KEYS: Record<string, string> = {
-  central:        "team:central",
-  "campus-leads": "team:campus-leads",
-  heads:          "team:lcb-heads",
-  professionals:  "team:professionals",
-  initiatives:    "team:initiatives",
-};
 
 // ── Validation ────────────────────────────────────────────────────────────────
 
@@ -56,16 +46,8 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
     const categoryId = searchParams.get("category");
 
-    // Ensure Redis is synchronized with the latest bundled roster
-    const storedVersion = await kvGet<string | null>("meta:team-roster-version").catch(() => null);
-    if (storedVersion !== CURRENT_ROSTER_VERSION) {
-      for (const cat of teamCategories) {
-        const key = CATEGORY_KEYS[cat.id];
-        if (key) await kvSet(key, cat.members);
-      }
-      await kvSet("meta:team-roster-version", CURRENT_ROSTER_VERSION);
-      revalidateContent("team");
-    }
+    // Bring KV up to the bundled roster without discarding admin edits
+    if (await syncRosterIfStale()) revalidateContent("team");
 
     if (categoryId) {
       if (!isValidCategoryId(categoryId)) {
@@ -93,11 +75,7 @@ export async function POST(request: NextRequest) {
 
     // Support forced sync action
     if ((body as { action?: string }).action === "sync-roster") {
-      for (const cat of teamCategories) {
-        const key = CATEGORY_KEYS[cat.id];
-        if (key) await kvSet(key, cat.members);
-      }
-      await kvSet("meta:team-roster-version", CURRENT_ROSTER_VERSION);
+      await forceSyncRoster();
       revalidateContent("team");
       return NextResponse.json({ success: true, synced: true });
     }
@@ -111,6 +89,7 @@ export async function POST(request: NextRequest) {
     }
     const key = kvKeyFor(categoryId);
     await kvUpdate<unknown[]>(key, (current) => [member, ...(current ?? [])]);
+    await markAdminEdited((member as { id: string }).id);
     revalidateContent("team");
     return NextResponse.json({ success: true });
   } catch (e) {
@@ -136,6 +115,7 @@ export async function PUT(request: NextRequest) {
     await kvUpdate<Array<{ id: string }>>(key, (current) =>
       (current ?? []).map((m) => (m.id === memberId ? (member as { id: string }) : m))
     );
+    await markAdminEdited(memberId);
     revalidateContent("team");
     return NextResponse.json({ success: true });
   } catch (e) {
@@ -160,6 +140,7 @@ export async function DELETE(request: NextRequest) {
     await kvUpdate<Array<{ id: string }>>(key, (current) =>
       (current ?? []).filter((m) => m.id !== memberId)
     );
+    await markAdminEdited(memberId);
     revalidateContent("team");
     return NextResponse.json({ success: true });
   } catch (e) {

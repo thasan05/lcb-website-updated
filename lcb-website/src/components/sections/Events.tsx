@@ -12,7 +12,7 @@ import { GlassCard } from "@/components/ui/GlassCard";
 import { Stagger } from "@/components/motion/Stagger";
 import { FadeIn } from "@/components/motion/FadeIn";
 import { SafeHtml } from "@/components/ui/RichTextEditor";
-import { events as staticEvents, type Event } from "@/content/events";
+import { events as staticEvents, effectiveEventStatus, type Event } from "@/content/events";
 import { cn } from "@/lib/utils";
 
 const PAST_PER_PAGE   = 4;
@@ -24,7 +24,13 @@ export function Events({ liveEvents }: { liveEvents?: Event[] }) {
   const [query,     setQuery]     = useState("");
   const [fmtFilter, setFmtFilter] = useState<string>("All");
 
-  const source = (liveEvents ?? staticEvents).filter((e) => e.published !== false);
+  const source = useMemo(
+    () =>
+      (liveEvents ?? staticEvents)
+        .filter((e) => e.published !== false)
+        .map((e) => ({ ...e, status: effectiveEventStatus(e) })),
+    [liveEvents]
+  );
 
   // Search + format filter applied first
   const filtered = useMemo(() => {
@@ -88,7 +94,7 @@ export function Events({ liveEvents }: { liveEvents?: Event[] }) {
           />
           <FadeIn className="hidden items-center gap-3 lg:flex">
             <span className="h-px w-12 bg-gradient-to-r from-brand-400 to-transparent" />
-            <span className="text-[11px] uppercase tracking-[0.2em] text-white/40">
+            <span className="text-[11px] uppercase tracking-[0.2em] text-white/60">
               Q2 — Q3 · 2026
             </span>
           </FadeIn>
@@ -98,18 +104,18 @@ export function Events({ liveEvents }: { liveEvents?: Event[] }) {
         <FadeIn className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center">
           {/* Search */}
           <div className="relative flex-1">
-            <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/30" strokeWidth={1.75} />
+            <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/55" strokeWidth={1.75} />
             <input
               type="text"
               value={query}
               onChange={(e) => changeQuery(e.target.value)}
               placeholder="Search events…"
-              className="w-full rounded-full border border-white/[0.08] bg-white/[0.04] py-2 pl-10 pr-9 text-sm text-white placeholder-white/25 outline-none transition-all focus:border-brand-400/40 focus:bg-white/[0.06]"
+              className="w-full rounded-full border border-white/[0.08] bg-white/[0.04] py-2 pl-10 pr-9 text-sm text-white placeholder-white/45 outline-none transition-all focus:border-brand-400/40 focus:bg-white/[0.06]"
             />
             {query && (
               <button
                 onClick={() => changeQuery("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-white/30 hover:text-white"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-white/55 hover:text-white"
                 aria-label="Clear search"
               >
                 <X className="h-3.5 w-3.5" />
@@ -150,7 +156,7 @@ export function Events({ liveEvents }: { liveEvents?: Event[] }) {
         {noResults ? (
           <FadeIn>
             <div className="mt-16 rounded-2xl border border-white/[0.06] bg-white/[0.02] py-14 text-center">
-              <p className="text-sm text-white/40">
+              <p className="text-sm text-white/60">
                 No events match <span className="text-white/70">&ldquo;{query}&rdquo;</span>.
               </p>
               <button
@@ -175,7 +181,7 @@ export function Events({ liveEvents }: { liveEvents?: Event[] }) {
             ) : !hasFilters ? (
               <FadeIn>
                 <div className="mt-16 rounded-2xl border border-white/[0.06] bg-white/[0.02] py-14 text-center">
-                  <p className="text-sm text-white/40">
+                  <p className="text-sm text-white/60">
                     No upcoming events right now — check back soon.
                   </p>
                 </div>
@@ -191,7 +197,7 @@ export function Events({ liveEvents }: { liveEvents?: Event[] }) {
                   aria-expanded={pastOpen}
                 >
                   <div className="flex items-center gap-4">
-                    <span className="text-[11px] uppercase tracking-[0.2em] text-white/35">Archive</span>
+                    <span className="text-[11px] uppercase tracking-[0.2em] text-white/55">Archive</span>
                     <span className="font-display text-lg font-medium text-white/70 transition-colors group-hover:text-white/90">
                       Past Sessions
                     </span>
@@ -199,7 +205,7 @@ export function Events({ liveEvents }: { liveEvents?: Event[] }) {
                       {past.length}
                     </span>
                   </div>
-                  <ChevronDown className={cn("h-5 w-5 shrink-0 text-white/40 transition-transform duration-300", pastOpen && "rotate-180")} />
+                  <ChevronDown className={cn("h-5 w-5 shrink-0 text-white/60 transition-transform duration-300", pastOpen && "rotate-180")} />
                 </button>
 
                 {pastOpen && (
@@ -241,7 +247,6 @@ function EventCard({ event, featured }: { event: Event; featured: boolean }) {
           alt={event.title}
           aspect={featured ? "16/9" : "16/10"}
           objectPosition={featured ? "center 35%" : "center 40%"}
-          priority={featured}
           sizes={featured ? "(max-width: 768px) 100vw, 100vw" : "(max-width: 768px) 100vw, 50vw"}
           overlay="medium"
         />
@@ -260,7 +265,7 @@ function EventCard({ event, featured }: { event: Event; featured: boolean }) {
       </div>
 
       <div className="flex flex-1 flex-col p-5 sm:p-8">
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-white/45">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-white/60">
           <span className="flex items-center gap-1.5">
             <Calendar className="h-3.5 w-3.5" strokeWidth={1.75} />
             {event.dateLabel}
@@ -283,7 +288,7 @@ function EventCard({ event, featured }: { event: Event; featured: boolean }) {
         <div className="mt-6 flex items-center justify-between border-t border-white/[0.06] pt-5">
           <div className="flex flex-col">
             {event.partner && (
-              <span className="text-[11px] uppercase tracking-[0.18em] text-white/40">
+              <span className="text-[11px] uppercase tracking-[0.18em] text-white/60">
                 With {event.partner}
               </span>
             )}
@@ -326,7 +331,7 @@ function Pagination({ current, total, onChange }: { current: number; total: numb
   return (
     <div className="flex items-center gap-1.5" role="navigation" aria-label="Past events pagination">
       <button onClick={() => onChange(Math.max(1, current - 1))} disabled={current === 1} aria-label="Previous page"
-        className="flex h-8 w-8 items-center justify-center rounded-full border border-white/[0.08] text-white/40 transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-30 hover:border-white/[0.18] hover:text-white">
+        className="flex h-8 w-8 items-center justify-center rounded-full border border-white/[0.08] text-white/60 transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-30 hover:border-white/[0.18] hover:text-white">
         <ChevronLeft className="h-4 w-4" />
       </button>
       {Array.from({ length: total }, (_, i) => i + 1).map((page) => (
@@ -340,7 +345,7 @@ function Pagination({ current, total, onChange }: { current: number; total: numb
         </button>
       ))}
       <button onClick={() => onChange(Math.min(total, current + 1))} disabled={current === total} aria-label="Next page"
-        className="flex h-8 w-8 items-center justify-center rounded-full border border-white/[0.08] text-white/40 transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-30 hover:border-white/[0.18] hover:text-white">
+        className="flex h-8 w-8 items-center justify-center rounded-full border border-white/[0.08] text-white/60 transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-30 hover:border-white/[0.18] hover:text-white">
         <ChevronRight className="h-4 w-4" />
       </button>
     </div>

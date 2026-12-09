@@ -85,9 +85,9 @@ function ArticleCard({
             <AuthorAvatar photo={article.authorPhoto} name={article.authorName} size={40} />
             <div className="min-w-0">
               <p className="truncate text-sm font-medium text-white/90">{article.authorName}</p>
-              <p className="truncate text-xs text-white/45">{article.authorDesignation}{article.authorCompany && ` · ${article.authorCompany}`}</p>
+              <p className="truncate text-xs text-white/60">{article.authorDesignation}{article.authorCompany && ` · ${article.authorCompany}`}</p>
             </div>
-            <span className="ml-auto shrink-0 text-xs text-white/35">{article.dateLabel}</span>
+            <span className="ml-auto shrink-0 text-xs text-white/55">{article.dateLabel}</span>
           </div>
         </div>
         <span className="absolute left-4 top-4 rounded-full bg-brand-500 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-white shadow-glow">Featured</span>
@@ -117,14 +117,14 @@ function ArticleCard({
           </div>
         )}
         <h3 className="line-clamp-2 text-base font-semibold leading-snug text-white/90 group-hover:text-white transition-colors">{article.title}</h3>
-        <p className="mt-2 line-clamp-3 flex-1 text-sm leading-relaxed text-white/45">{article.excerpt}</p>
+        <p className="mt-2 line-clamp-3 flex-1 text-sm leading-relaxed text-white/60">{article.excerpt}</p>
         <div className="mt-4 flex items-center gap-2.5">
           <AuthorAvatar photo={article.authorPhoto} name={article.authorName} size={32} />
           <div className="min-w-0 flex-1">
             <p className="truncate text-xs font-medium text-white/80">{article.authorName}</p>
-            <p className="truncate text-[11px] text-white/40">{article.authorDesignation}</p>
+            <p className="truncate text-[11px] text-white/60">{article.authorDesignation}</p>
           </div>
-          <span className="shrink-0 text-[11px] text-white/30">{article.dateLabel}</span>
+          <span className="shrink-0 text-[11px] text-white/55">{article.dateLabel}</span>
         </div>
       </div>
     </>
@@ -198,7 +198,7 @@ function ArticleModal({
             {/* Tags */}
             {article.tags && article.tags.length > 0 && (
               <div className="mb-4 flex flex-wrap items-center gap-1.5">
-                <Tag className="h-3.5 w-3.5 text-white/30" />
+                <Tag className="h-3.5 w-3.5 text-white/55" />
                 {article.tags.map((tag) => (
                   <span
                     key={tag}
@@ -222,13 +222,13 @@ function ArticleModal({
                 <p className="font-semibold text-white">{article.authorName}</p>
                 <p className="text-sm text-white/60">{article.authorDesignation}</p>
                 {article.authorCompany && (
-                  <p className="mt-0.5 flex items-center gap-1 text-xs text-white/40">
+                  <p className="mt-0.5 flex items-center gap-1 text-xs text-white/60">
                     <Building2 className="h-3 w-3" />
                     {article.authorCompany}
                   </p>
                 )}
               </div>
-              <div className="flex items-center gap-1.5 text-xs text-white/35">
+              <div className="flex items-center gap-1.5 text-xs text-white/55">
                 <Calendar className="h-3.5 w-3.5" />
                 {article.dateLabel}
               </div>
@@ -315,20 +315,20 @@ export function Forum({ articles, asLinks = false }: Props) {
 
             {/* Search */}
             <div className="relative w-full sm:w-72">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/35" />
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/55" />
               <input
                 type="text"
                 placeholder="Search articles…"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full rounded-full border border-white/[0.08] bg-white/[0.04] py-2.5 pl-9 pr-4 text-base text-white placeholder-white/30 outline-none transition focus:border-brand-400/40 focus:bg-white/[0.06]"
+                className="w-full rounded-full border border-white/[0.08] bg-white/[0.04] py-2.5 pl-9 pr-4 text-base text-white placeholder-white/45 outline-none transition focus:border-brand-400/40 focus:bg-white/[0.06]"
               />
             </div>
           </div>
 
           {/* No results */}
           {filtered.length === 0 && (
-            <div className="py-16 text-center text-white/35">
+            <div className="py-16 text-center text-white/55">
               No articles match &ldquo;{search}&rdquo;
             </div>
           )}

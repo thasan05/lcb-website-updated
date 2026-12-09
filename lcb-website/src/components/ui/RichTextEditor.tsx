@@ -102,7 +102,7 @@ export function RichTextEditor({
       {/* Editable area */}
       <div className="relative">
         {isEmpty && (
-          <span className="pointer-events-none absolute left-3.5 top-2.5 text-sm text-white/20 select-none">
+          <span className="pointer-events-none absolute left-3.5 top-2.5 text-sm text-white/50 select-none">
             {placeholder}
           </span>
         )}

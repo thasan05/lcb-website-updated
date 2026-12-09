@@ -71,8 +71,8 @@ const config: Config = {
         "display-sm": ["clamp(1.5rem, 3vw, 2.5rem)", { lineHeight: "1.1", letterSpacing: "-0.02em" }],
       },
       spacing: {
-        "section": "clamp(5rem, 10vw, 9rem)",
-        "section-sm": "clamp(3rem, 6vw, 5rem)",
+        "section": "clamp(4rem, 8vw, 7rem)",
+        "section-sm": "clamp(2.5rem, 5vw, 4rem)",
       },
       borderRadius: {
         "4xl": "2rem",

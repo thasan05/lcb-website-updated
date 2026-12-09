@@ -67,26 +67,26 @@ export function FooterLive() {
             <span className="absolute inset-0 animate-ping rounded-full bg-emerald-400/40" />
             <span className="relative h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.8)]" />
           </span>
-          <span className="text-xs text-white/45">
+          <span className="text-xs text-white/60">
             <AnimatedCount to={count} />
-            <span className="ml-1 text-white/30">visits</span>
+            <span className="ml-1 text-white/55">visits</span>
           </span>
         </motion.div>
       )}
 
       {/* Built-by — linked */}
-      <p className="flex items-center gap-1.5 text-xs text-white/35">
+      <p className="flex items-center gap-1.5 text-xs text-white/55">
         <span className="inline-block h-1.5 w-1.5 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.7)]" />
         Built by{" "}
         <Link
           href="https://www.linkedin.com/in/thasan05/"
           target="_blank"
           rel="noopener noreferrer"
-          className="text-white/50 underline-offset-2 transition-colors hover:text-white hover:[text-decoration:underline]"
+          className="inline-flex min-h-6 items-center text-white/60 underline-offset-2 transition-colors hover:text-white hover:[text-decoration:underline]"
         >
           Tanvir Hasan
         </Link>
-        <span className="text-white/20">↗</span>
+        <span className="text-white/50">↗</span>
       </p>
     </div>
   );

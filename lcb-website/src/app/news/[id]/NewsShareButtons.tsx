@@ -80,7 +80,7 @@ export function NewsShareButtons({ url, title, category, dateLabel, summary }: P
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <span className="text-xs uppercase tracking-wider text-white/35 mr-1 hidden sm:inline">
+      <span className="text-xs uppercase tracking-wider text-white/55 mr-1 hidden sm:inline">
         Share:
       </span>
 
@@ -188,19 +188,19 @@ export function NewsShareButtons({ url, title, category, dateLabel, summary }: P
       <button
         type="button"
         onClick={copyRichPreview}
-        aria-label="Copy full story preview"
-        title={copiedPreview ? "Story preview copied to clipboard!" : "Copy detailed preview text"}
+        aria-label="Copy story summary for sharing"
+        title={copiedPreview ? "Summary copied to clipboard" : "Copy the title, date, summary and link"}
         className="hidden md:inline-flex h-9 items-center gap-1.5 rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 text-xs font-medium text-white/60 transition hover:border-brand-400/30 hover:bg-white/[0.06] hover:text-brand-300"
       >
         {copiedPreview ? (
           <>
             <Check className="h-3.5 w-3.5 text-emerald-400" />
-            <span className="text-emerald-400">Preview copied!</span>
+            <span className="text-emerald-400">Summary copied!</span>
           </>
         ) : (
           <>
             <Copy className="h-3.5 w-3.5" />
-            <span>Copy preview</span>
+            <span>Copy summary</span>
           </>
         )}
       </button>

@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useInView, useMotionValue, useTransform, animate } from "framer-motion";
+import { motion, useInView, useMotionValue, useTransform, animate, useReducedMotion } from "framer-motion";
 import { useEffect, useRef } from "react";
 import { Container } from "@/components/ui/Container";
 import { Section } from "@/components/ui/Section";
@@ -40,7 +40,7 @@ export function Stats({ config }: { config?: StatsConfig }) {
                 The movement in numbers
               </span>
             </div>
-            <span className="text-[11px] uppercase tracking-[0.22em] text-white/30">
+            <span className="text-[11px] uppercase tracking-[0.22em] text-white/55">
               Updated {updatedLabel}
             </span>
           </div>
@@ -83,13 +83,16 @@ function StatBlock({
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, amount: 0.4 });
   const target = parseInt(value, 10);
-  const count = useMotionValue(0);
+  const reduceMotion = useReducedMotion();
+  // Small numbers ("1st") read wrong mid-count ("0st"), so only count up from 10.
+  const countUp = Number.isFinite(target) && target >= 10 && !reduceMotion;
+  const count = useMotionValue(countUp ? 0 : target);
   const display = useTransform(count, (v) =>
     Number.isFinite(target) ? Math.floor(v).toString() : value
   );
 
   useEffect(() => {
-    if (inView && Number.isFinite(target)) {
+    if (inView && countUp) {
       const controls = animate(count, target, {
         duration: 2.0,
         ease: [0.16, 1, 0.3, 1],
@@ -97,7 +100,7 @@ function StatBlock({
       });
       return controls.stop;
     }
-  }, [inView, target, count, index]);
+  }, [inView, countUp, target, count, index]);
 
   return (
     <motion.div
@@ -113,7 +116,7 @@ function StatBlock({
       )}
     >
       {/* Index label */}
-      <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-white/30">
+      <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-white/55">
         0{index + 1}
       </span>
 

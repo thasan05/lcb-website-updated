@@ -110,7 +110,7 @@ export function MasonryGallery({
           ))}
 
           {visible.length === 0 && (
-            <p className="col-span-full py-20 text-center text-sm text-white/35">
+            <p className="col-span-full py-20 text-center text-sm text-white/55">
               No photos yet in this category.
             </p>
           )}

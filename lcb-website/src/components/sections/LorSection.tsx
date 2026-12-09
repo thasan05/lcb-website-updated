@@ -58,7 +58,7 @@ export function LorSection({ config }: Props) {
                       className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
                         config.open
                           ? "bg-emerald-500/15 text-emerald-300"
-                          : "bg-white/[0.08] text-white/40"
+                          : "bg-white/[0.08] text-white/60"
                       }`}
                     >
                       {config.open ? "Accepting Applications" : "Closed"}
@@ -102,12 +102,12 @@ export function LorSection({ config }: Props) {
                 </div>
                 <div>
                   <p className="text-sm font-bold text-white">Letter of Recommendation</p>
-                  <p className="text-[11px] text-white/35">LinkedIn Community Bangladesh</p>
+                  <p className="text-[11px] text-white/55">LinkedIn Community Bangladesh</p>
                 </div>
               </div>
               <button
                 onClick={closeModal}
-                className="flex h-8 w-8 items-center justify-center rounded-lg text-white/40 transition hover:bg-white/[0.06] hover:text-white"
+                className="flex h-8 w-8 items-center justify-center rounded-lg text-white/60 transition hover:bg-white/[0.06] hover:text-white"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -121,7 +121,7 @@ export function LorSection({ config }: Props) {
                     {/* Terms header */}
                     <div className="flex items-center gap-2.5">
                       <Shield className="h-4 w-4 text-amber-400/70" />
-                      <p className="text-xs font-bold uppercase tracking-widest text-white/40">
+                      <p className="text-xs font-bold uppercase tracking-widest text-white/60">
                         Terms &amp; Conditions — Read Carefully
                       </p>
                     </div>
@@ -140,7 +140,7 @@ export function LorSection({ config }: Props) {
                           {i === 0 ? (
                             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
                           ) : (
-                            <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/[0.07] text-[10px] font-bold text-white/40">
+                            <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/[0.07] text-[10px] font-bold text-white/60">
                               {i + 1}
                             </span>
                           )}
@@ -190,7 +190,7 @@ export function LorSection({ config }: Props) {
                   /* Closed state */
                   <div className="py-10 text-center">
                     <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full border border-white/[0.08] bg-white/[0.04]">
-                      <FileText className="h-7 w-7 text-white/25" />
+                      <FileText className="h-7 w-7 text-white/50" />
                     </div>
                     <p className="text-base font-medium text-white/50">{config.closedMessage}</p>
                   </div>

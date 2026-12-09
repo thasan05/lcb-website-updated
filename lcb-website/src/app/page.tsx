@@ -1,11 +1,13 @@
+import type { Metadata } from "next";
+import { jsonLdHtml } from "@/lib/json-ld";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { BackToTop } from "@/components/ui/BackToTop";
-import { DynamicFloatingBar } from "@/components/ui/DynamicFloatingBar";
 import { Hero } from "@/components/sections/Hero";
 import { Story } from "@/components/sections/Story";
 import { Stats } from "@/components/sections/Stats";
-import type { StatsConfig } from "@/content/stats";
+import { getStructureData } from "@/lib/structure-sheet";
+import { getSiteStats } from "@/lib/site-stats";
 import { Events } from "@/components/sections/Events";
 import { Team } from "@/components/sections/Team";
 import { Gallery } from "@/components/sections/Gallery";
@@ -16,13 +18,13 @@ import { LorSection } from "@/components/sections/LorSection";
 import { StructureSection } from "@/components/sections/StructureSection";
 import { Testimonials } from "@/components/sections/Testimonials";
 import { CTA } from "@/components/sections/CTA";
-import { PageViewTracker } from "@/components/ui/PageViewTracker";
 import type { ApplicationsConfig } from "@/lib/admin";
 import { kvGetCached, kvGetCachedOr } from "@/lib/kv-cached";
+import { kvGet } from "@/lib/kv";
 import { siteConfig } from "@/content/site";
-import { kvGet, kvSet } from "@/lib/kv";
 import { teamCategories, type TeamMember } from "@/data/team";
-import type { Event } from "@/content/events";
+import { TEAM_KEYS, syncRosterIfStale } from "@/lib/team-roster";
+import { effectiveEventStatus, type Event } from "@/content/events";
 import type { NewsItem } from "@/content/news";
 import type { Article } from "@/content/articles";
 import type { PressItem } from "@/content/press";
@@ -37,35 +39,18 @@ type GalleryManifest = { version: number; categories: GalleryCategory[]; images:
 // revalidateContent() so saves appear immediately rather than after the window.
 export const revalidate = 300;
 
-const TEAM_KEYS: Record<string, string> = {
-  central:        "team:central",
-  "campus-leads": "team:campus-leads",
-  heads:          "team:lcb-heads",
-  professionals:  "team:professionals",
-  initiatives:    "team:initiatives",
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
 };
-
-const CURRENT_ROSTER_VERSION = "2026-10-19-sync-v2";
 
 async function getTeamData(): Promise<Record<string, TeamMember[]>> {
   try {
-    const storedVersion = await kvGet<string | null>("meta:team-roster-version").catch(() => null);
-    if (storedVersion !== CURRENT_ROSTER_VERSION) {
-      // Sync static roster from bundled JSON into Redis
-      await Promise.all(
-        teamCategories.map(async (cat) => {
-          const key = TEAM_KEYS[cat.id];
-          if (key) {
-            await kvSet(key, cat.members);
-          }
-        })
-      );
-      await kvSet("meta:team-roster-version", CURRENT_ROSTER_VERSION);
-      return Object.fromEntries(teamCategories.map((c) => [c.id, c.members]));
-    }
-
+    // Merge the bundled roster into KV, keeping admin edits. Read straight from
+    // KV after a sync: the cached copies predate it.
+    const synced = await syncRosterIfStale();
+    const read = synced ? kvGet : kvGetCached;
     const entries = await Promise.all(
-      Object.entries(TEAM_KEYS).map(async ([id, key]) => [id, await kvGetCached<TeamMember[]>(key)] as const)
+      Object.entries(TEAM_KEYS).map(async ([id, key]) => [id, await read<TeamMember[]>(key)] as const)
     );
     return Object.fromEntries(entries);
   } catch (err) {
@@ -78,7 +63,7 @@ export default async function HomePage() {
   // Reads go through the Data Cache (see kv-cached.ts): one Upstash round trip
   // per key per window instead of 14 per visitor. Admin writes drop the matching
   // tag, so edits still show up immediately.
-  const [appsConfig, teamData, liveEvents, liveNews, liveGallery, liveArticles, livePress, lorConfig, liveStory, liveStats] = await Promise.all([
+  const [appsConfig, teamData, liveEvents, liveNews, liveGallery, liveArticles, livePress, lorConfig, liveStory, siteStats, structure] = await Promise.all([
     kvGetCachedOr<ApplicationsConfig | undefined>("data:applications", undefined),
     getTeamData(),
     kvGetCachedOr<Event[] | null>("data:events", null),
@@ -88,8 +73,15 @@ export default async function HomePage() {
     kvGetCachedOr<PressItem[] | null>("data:press", null),
     kvGetCachedOr<LorConfig | null>("data:lor-config", null),
     kvGetCachedOr<GalleryItem[] | null>("data:story-gallery", null),
-    kvGetCachedOr<StatsConfig | null>("data:stats", null),
+    getSiteStats(),
+    getStructureData(),
   ]);
+  const statItems = siteStats.items;
+  const structureSummary = {
+    people: 2 + structure.n_central + structure.n_cl,
+    departments: structure.depts.length,
+    universities: structure.n_uni,
+  };
 
   // JSON-LD structured data
   const orgJsonLd = {
@@ -115,7 +107,7 @@ export default async function HomePage() {
   };
 
   const eventsJsonLd = (liveEvents ?? [])
-    .filter((e) => e.status === "upcoming")
+    .filter((e) => e.published !== false && effectiveEventStatus(e) === "upcoming")
     .slice(0, 5)
     .map((e) => ({
       "@context": "https://schema.org",
@@ -161,25 +153,24 @@ export default async function HomePage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }}
+        dangerouslySetInnerHTML={jsonLdHtml(orgJsonLd)}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
+        dangerouslySetInnerHTML={jsonLdHtml(websiteJsonLd)}
       />
       {eventsJsonLd.map((ev, i) => (
         <script
           key={i}
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(ev) }}
+          dangerouslySetInnerHTML={jsonLdHtml(ev)}
         />
       ))}
-      <PageViewTracker />
       <Navbar />
-      <main className="relative">
-        <Hero applicationsConfig={appsConfig} />
+      <main id="main-content" className="relative">
+        <Hero applicationsConfig={appsConfig} stats={statItems.slice(0, 3)} />
         <Story items={liveStory ?? undefined} />
-        <Stats config={liveStats ?? undefined} />
+        <Stats config={siteStats} />
         <Events liveEvents={liveEvents ?? undefined} />
         <Team liveMembers={teamData} />
         <Gallery liveManifest={liveGallery ?? undefined} />
@@ -189,12 +180,11 @@ export default async function HomePage() {
         {lorConfig && (
           <LorSection config={{ open: lorConfig.open, closedMessage: lorConfig.closedMessage, rules: lorConfig.rules }} />
         )}
-        <StructureSection />
+        <StructureSection summary={structureSummary} />
         <Testimonials />
         <CTA />
       </main>
       <Footer />
-      <DynamicFloatingBar />
       <BackToTop />
     </>
   );

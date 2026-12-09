@@ -151,7 +151,7 @@ export function SearchModal() {
         type="button"
         onClick={() => setOpen(true)}
         aria-label="Search"
-        className="group flex items-center gap-2 rounded-full border border-white/[0.10] bg-white/[0.04] px-3 py-1.5 text-xs text-white/40 backdrop-blur transition-all hover:border-white/[0.18] hover:text-white/70"
+        className="group flex items-center gap-2 rounded-full border border-white/[0.10] bg-white/[0.04] px-3 py-1.5 text-xs text-white/60 backdrop-blur transition-all hover:border-white/[0.18] hover:text-white/70"
       >
         <Search className="h-3.5 w-3.5" />
         <span className="hidden sm:inline">Search</span>
@@ -185,21 +185,21 @@ export function SearchModal() {
             >
               {/* Search input */}
               <div className="flex items-center gap-3 border-b border-white/[0.08] px-4 py-3">
-                <Search className="h-4 w-4 shrink-0 text-white/40" />
+                <Search className="h-4 w-4 shrink-0 text-white/60" />
                 <input
                   ref={inputRef}
                   value={q}
                   onChange={(e) => { setQ(e.target.value); setSelected(0); }}
                   onKeyDown={onKey}
                   placeholder="Search team, events, news…"
-                  className="flex-1 bg-transparent text-sm text-white placeholder:text-white/30 outline-none"
+                  className="flex-1 bg-transparent text-sm text-white placeholder:text-white/45 outline-none"
                 />
                 {q && (
-                  <button type="button" onClick={() => setQ("")} aria-label="Clear search" className="text-white/30 hover:text-white/70">
+                  <button type="button" onClick={() => setQ("")} aria-label="Clear search" className="text-white/55 hover:text-white/70">
                     <X className="h-3.5 w-3.5" />
                   </button>
                 )}
-                <kbd className="rounded border border-white/[0.08] px-1.5 py-0.5 text-[10px] text-white/30">
+                <kbd className="rounded border border-white/[0.08] px-1.5 py-0.5 text-[10px] text-white/55">
                   ESC
                 </kbd>
               </div>
@@ -222,9 +222,9 @@ export function SearchModal() {
                         </span>
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-sm font-medium text-white/90">{r.title}</p>
-                          <p className="truncate text-xs text-white/40">{r.subtitle}</p>
+                          <p className="truncate text-xs text-white/60">{r.subtitle}</p>
                         </div>
-                        <span className="shrink-0 rounded-full bg-white/[0.06] px-2 py-0.5 text-[10px] uppercase tracking-wide text-white/35">
+                        <span className="shrink-0 rounded-full bg-white/[0.06] px-2 py-0.5 text-[10px] uppercase tracking-wide text-white/55">
                           {r.section}
                         </span>
                       </a>
@@ -232,22 +232,22 @@ export function SearchModal() {
                   ))}
                 </ul>
               ) : q ? (
-                <div className="py-10 text-center text-sm text-white/30">
+                <div className="py-10 text-center text-sm text-white/55">
                   No results for &ldquo;{q}&rdquo;
                 </div>
               ) : (
-                <div className="py-10 text-center text-sm text-white/30">
+                <div className="py-10 text-center text-sm text-white/55">
                   Type to search team members, events, news…
                 </div>
               )}
 
               {/* Footer hint */}
               <div className="flex items-center justify-between border-t border-white/[0.06] px-4 py-2">
-                <div className="flex items-center gap-3 text-[10px] text-white/25">
+                <div className="flex items-center gap-3 text-[10px] text-white/50">
                   <span><kbd className="rounded bg-white/[0.06] px-1">↑↓</kbd> navigate</span>
                   <span><kbd className="rounded bg-white/[0.06] px-1">↵</kbd> go</span>
                 </div>
-                <span className="text-[10px] text-white/20">{results.length} results</span>
+                <span className="text-[10px] text-white/50">{results.length} results</span>
               </div>
             </motion.div>
           </>

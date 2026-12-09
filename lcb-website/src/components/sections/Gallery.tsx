@@ -35,6 +35,7 @@ export function Gallery({ liveManifest }: Props) {
           <MasonryGallery
             images={manifest.images}
             categories={manifest.categories}
+            initialBatch={12}
           />
         </div>
       </Container>

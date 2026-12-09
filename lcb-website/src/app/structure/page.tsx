@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { BackToTop } from "@/components/ui/BackToTop";
-import { DynamicFloatingBar } from "@/components/ui/DynamicFloatingBar";
 import { StructureDashboard } from "@/components/structure/StructureDashboard";
 import { getStructureData } from "@/lib/structure-sheet";
 import { siteConfig } from "@/content/site";
@@ -10,7 +9,7 @@ import { siteConfig } from "@/content/site";
 export const revalidate = 300; // Auto-regenerates every 5 minutes from live Google Sheet
 
 export const metadata: Metadata = {
-  title: "Organizational Hierarchy & Headcount | LinkedIn Community Bangladesh",
+  title: "Organizational Hierarchy & Headcount",
   description:
     "Explore the official organizational structure, leadership hierarchy, central departments, campus leads, and initiatives of LinkedIn Community Bangladesh.",
   openGraph: {
@@ -21,6 +20,7 @@ export const metadata: Metadata = {
     siteName: siteConfig.name,
     images: [{ url: siteConfig.ogImage, width: 1200, height: 630 }],
   },
+  alternates: { canonical: "/structure" },
 };
 
 export default async function StructurePage() {
@@ -29,11 +29,10 @@ export default async function StructurePage() {
   return (
     <>
       <Navbar />
-      <main className="relative">
+      <main id="main-content" className="relative">
         <StructureDashboard data={data} />
       </main>
       <Footer />
-      <DynamicFloatingBar />
       <BackToTop />
     </>
   );

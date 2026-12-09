@@ -7,6 +7,7 @@ import { NextResponse } from "next/server";
 import { siteConfig } from "@/content/site";
 import { kvGet } from "@/lib/kv";
 import type { Article } from "@/content/articles";
+import { getSiteStats } from "@/lib/site-stats";
 
 export const dynamic = "force-dynamic";
 
@@ -16,6 +17,8 @@ export async function GET() {
     const all = await kvGet<Article[]>("data:articles");
     recent = (all ?? []).filter((a) => a.published).slice(0, 5);
   } catch {}
+
+  const { items: stats } = await getSiteStats();
 
   const base  = siteConfig.url;
   const forum = "https://forum.linkedincommunitybangladesh.com";
@@ -31,9 +34,7 @@ export async function GET() {
     "",
     "Bangladesh's premier LinkedIn-based professional community — empowering students, creators, developers, founders, and future leaders nationwide.",
     "",
-    "**Members:** 24,000+  ",
-    "**Campus Leads:** 40+  ",
-    "**Career Sessions:** 192+  ",
+    ...stats.map((s) => `**${s.label}:** ${s.value}${s.suffix ?? ""}  `),
     "**Location:** Dhaka, Bangladesh  ",
     `**Contact:** ${siteConfig.contact.email}  `,
     "",
