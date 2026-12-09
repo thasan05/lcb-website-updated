@@ -272,7 +272,7 @@ export function Navbar() {
                         className="font-display text-3xl font-semibold tracking-tight text-white/80 hover:text-white transition-colors flex items-center justify-between"
                       >
                         <span>{item.label}</span>
-                        <ArrowUpRight className="h-5 w-5 text-white/40" />
+                        <ArrowUpRight className="h-5 w-5 text-white/60" />
                       </a>
                     ) : item.href.startsWith("/") && !item.href.startsWith("/#") ? (
                       <Link

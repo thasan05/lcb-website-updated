@@ -133,10 +133,10 @@ export function TeamCard({ member, className }: TeamCardProps) {
           {role}
         </p>
         {subtitle && (
-          <p className="mt-0.5 text-[11px] text-white/35">{subtitle}</p>
+          <p className="mt-0.5 text-[11px] text-white/55">{subtitle}</p>
         )}
         {bio && (
-          <p className="mt-2 line-clamp-2 text-[12px] leading-relaxed text-white/45 transition-colors duration-300 group-hover:text-white/60">
+          <p className="mt-2 line-clamp-2 text-[12px] leading-relaxed text-white/60 transition-colors duration-300 group-hover:text-white/60">
             {bio}
           </p>
         )}
@@ -155,7 +155,7 @@ function AvatarFallback({ name }: { name: string }) {
         avatarGradient(name)
       )}
     >
-      <span className="font-display text-4xl font-bold text-white/20">
+      <span className="font-display text-4xl font-bold text-white/50">
         {initials(name)}
       </span>
     </div>

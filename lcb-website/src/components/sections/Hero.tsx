@@ -252,7 +252,7 @@ function ClosedModal({ type, onClose }: { type: "campus" | "central"; onClose: (
         <button
           type="button"
           onClick={onClose}
-          className="mt-3 w-full rounded-full py-2.5 text-xs text-white/40 transition-colors hover:text-white/70"
+          className="mt-3 w-full rounded-full py-2.5 text-xs text-white/60 transition-colors hover:text-white/70"
         >
           Dismiss
         </button>

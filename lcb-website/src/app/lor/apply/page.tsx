@@ -27,8 +27,8 @@ export default async function LorApplyPage() {
     return (
       <>
         <Navbar />
-        <main className="flex min-h-[70vh] items-center justify-center bg-[#0a0a0f] px-4">
-          <p className="text-sm text-white/40">
+        <main id="main-content" className="flex min-h-[70vh] items-center justify-center bg-[#0a0a0f] px-4">
+          <p className="text-sm text-white/60">
             Configuration unavailable — please try again later.
           </p>
         </main>

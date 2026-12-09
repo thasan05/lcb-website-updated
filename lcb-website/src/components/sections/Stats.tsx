@@ -40,7 +40,7 @@ export function Stats({ config }: { config?: StatsConfig }) {
                 The movement in numbers
               </span>
             </div>
-            <span className="text-[11px] uppercase tracking-[0.22em] text-white/30">
+            <span className="text-[11px] uppercase tracking-[0.22em] text-white/55">
               Updated {updatedLabel}
             </span>
           </div>
@@ -116,7 +116,7 @@ function StatBlock({
       )}
     >
       {/* Index label */}
-      <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-white/30">
+      <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-white/55">
         0{index + 1}
       </span>
 

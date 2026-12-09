@@ -195,7 +195,7 @@ export function News({ liveNews }: { liveNews?: NewsItem[] }) {
           />
           <FadeIn className="hidden items-center gap-3 lg:flex">
             <span className="h-px w-12 bg-gradient-to-r from-brand-400 to-transparent" />
-            <span className="text-[11px] uppercase tracking-[0.2em] text-white/40">
+            <span className="text-[11px] uppercase tracking-[0.2em] text-white/60">
               Updated weekly
             </span>
           </FadeIn>
@@ -204,7 +204,7 @@ export function News({ liveNews }: { liveNews?: NewsItem[] }) {
         {/* ── Search + Category filter ─────────────────────────────────────── */}
         <FadeIn className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center">
           <div className="relative flex-1">
-            <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/30" strokeWidth={1.75} />
+            <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/55" strokeWidth={1.75} />
             <input
               type="text"
               value={query}
@@ -213,7 +213,7 @@ export function News({ liveNews }: { liveNews?: NewsItem[] }) {
               className="w-full rounded-full border border-white/[0.08] bg-white/[0.04] py-2 pl-10 pr-9 text-sm text-white placeholder-white/25 outline-none transition-all focus:border-brand-400/40 focus:bg-white/[0.06]"
             />
             {query && (
-              <button onClick={() => changeQuery("")} className="absolute right-3 top-1/2 -translate-y-1/2 text-white/30 hover:text-white" aria-label="Clear search">
+              <button onClick={() => changeQuery("")} className="absolute right-3 top-1/2 -translate-y-1/2 text-white/55 hover:text-white" aria-label="Clear search">
                 <X className="h-3.5 w-3.5" />
               </button>
             )}
@@ -250,7 +250,7 @@ export function News({ liveNews }: { liveNews?: NewsItem[] }) {
         {noResults && (
           <FadeIn>
             <div className="mt-12 rounded-2xl border border-white/[0.06] bg-white/[0.02] py-14 text-center">
-              <p className="text-sm text-white/40">No news matches <span className="text-white/70">&ldquo;{query}&rdquo;</span>.</p>
+              <p className="text-sm text-white/60">No news matches <span className="text-white/70">&ldquo;{query}&rdquo;</span>.</p>
               <button onClick={() => { changeQuery(""); changeFilter("All"); }} className="mt-4 text-sm text-brand-300 hover:underline">
                 Clear filters
               </button>
@@ -307,7 +307,7 @@ export function News({ liveNews }: { liveNews?: NewsItem[] }) {
 
                 <div className="p-8 sm:p-10">
                   <div className="flex items-center gap-3">
-                    <p className="text-xs uppercase tracking-[0.18em] text-white/40">
+                    <p className="text-xs uppercase tracking-[0.18em] text-white/60">
                       {featured.dateLabel}
                     </p>
                     <span className="h-[3px] w-[3px] rounded-full bg-white/30" />
@@ -433,7 +433,7 @@ export function News({ liveNews }: { liveNews?: NewsItem[] }) {
                               {item.category}
                             </span>
                             <span className="h-[3px] w-[3px] rounded-full bg-white/30" />
-                            <span className="text-[11px] uppercase tracking-[0.15em] text-white/40">
+                            <span className="text-[11px] uppercase tracking-[0.15em] text-white/60">
                               {item.dateLabel}
                             </span>
                           </div>
@@ -470,9 +470,9 @@ export function News({ liveNews }: { liveNews?: NewsItem[] }) {
                                 href={itemStoryUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1.5 text-xs font-medium text-white/60 transition-colors hover:text-brand-300 group-hover:text-brand-300 focus-visible:outline-none focus-visible:underline"
+                                className="inline-flex min-h-6 items-center gap-1.5 py-1 text-xs font-medium text-white/60 transition-colors hover:text-brand-300 group-hover:text-brand-300 focus-visible:outline-none focus-visible:underline"
                               >
-                                Read more
+                                Read more<span className="sr-only">: {item.title}</span>
                                 <ArrowUpRight
                                   className="h-3 w-3 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                                   strokeWidth={2}
@@ -481,9 +481,9 @@ export function News({ liveNews }: { liveNews?: NewsItem[] }) {
                             ) : (
                               <Link
                                 href={`/news/${item.id}`}
-                                className="inline-flex items-center gap-1.5 text-xs font-medium text-white/60 transition-colors hover:text-brand-300 group-hover:text-brand-300"
+                                className="inline-flex min-h-6 items-center gap-1.5 py-1 text-xs font-medium text-white/60 transition-colors hover:text-brand-300 group-hover:text-brand-300"
                               >
-                                Read more
+                                Read more<span className="sr-only">: {item.title}</span>
                                 <ArrowUpRight
                                   className="h-3 w-3 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                                   strokeWidth={2}
@@ -493,7 +493,7 @@ export function News({ liveNews }: { liveNews?: NewsItem[] }) {
                             <button
                               type="button"
                               onClick={() => setSelectedItem(item)}
-                              className="text-[11px] text-white/35 transition-colors hover:text-white/70"
+                              className="min-h-6 py-1 text-[11px] text-white/60 transition-colors hover:text-white/80"
                               title="Quick preview details"
                             >
                               · Preview
@@ -608,7 +608,7 @@ function CopyLinkButton({
         "flex h-6 w-6 items-center justify-center rounded-full border transition-all duration-200",
         copied
           ? "border-emerald-500/50 bg-emerald-500/15 text-emerald-400 shadow-[0_0_10px_rgba(16,185,129,0.3)]"
-          : "border-white/[0.08] bg-white/[0.03] text-white/35 hover:border-white/[0.22] hover:text-white"
+          : "border-white/[0.08] bg-white/[0.03] text-white/55 hover:border-white/[0.22] hover:text-white"
       )}
     >
       {copied ? <Check className="h-3 w-3 text-emerald-400" /> : <Link2 className="h-3 w-3" />}
@@ -741,8 +741,8 @@ function NewsModal({
           )}
 
           <div className="p-6 sm:p-8">
-            <div className="flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-white/40">
-              <Calendar className="h-3.5 w-3.5 text-white/40" />
+            <div className="flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-white/60">
+              <Calendar className="h-3.5 w-3.5 text-white/60" />
               <span>{item.dateLabel}</span>
             </div>
 
@@ -760,7 +760,7 @@ function NewsModal({
             {/* Official Source Links */}
             {(item.social || item.href) && (
               <div className="mt-6 border-t border-white/[0.06] pt-5">
-                <p className="mb-3 text-[11px] font-medium uppercase tracking-[0.18em] text-white/40">Official Links & Sources</p>
+                <p className="mb-3 text-[11px] font-medium uppercase tracking-[0.18em] text-white/60">Official Links & Sources</p>
                 <SocialLinks social={item.social} href={item.href} size="md" />
               </div>
             )}
@@ -826,7 +826,7 @@ function NewsModal({
 
               {/* Quick Share buttons */}
               <div className="flex items-center gap-1.5">
-                <span className="text-xs text-white/35 mr-1">Share:</span>
+                <span className="text-xs text-white/55 mr-1">Share:</span>
                 <a
                   href={whatsappUrl}
                   target="_blank"
@@ -842,7 +842,7 @@ function NewsModal({
                   target="_blank"
                   rel="noopener noreferrer"
                   title="Share on Telegram"
-                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/[0.08] bg-white/[0.03] text-white/45 transition hover:border-[#229ED9]/40 hover:bg-[#229ED9]/15 hover:text-[#229ED9]"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/[0.08] bg-white/[0.03] text-white/60 transition hover:border-[#229ED9]/40 hover:bg-[#229ED9]/15 hover:text-[#229ED9]"
                 >
                   <TelegramIcon className="h-3.5 w-3.5 text-[#229ED9]" />
                 </a>
@@ -851,7 +851,7 @@ function NewsModal({
                   target="_blank"
                   rel="noopener noreferrer"
                   title="Share on LinkedIn"
-                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/[0.08] bg-white/[0.03] text-white/45 transition hover:border-[#0A66C2]/40 hover:bg-[#0A66C2]/15 hover:text-[#0A66C2]"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/[0.08] bg-white/[0.03] text-white/60 transition hover:border-[#0A66C2]/40 hover:bg-[#0A66C2]/15 hover:text-[#0A66C2]"
                 >
                   <LinkedInIcon className="h-3.5 w-3.5" />
                 </a>
@@ -860,7 +860,7 @@ function NewsModal({
                   target="_blank"
                   rel="noopener noreferrer"
                   title="Share on Facebook"
-                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/[0.08] bg-white/[0.03] text-white/45 transition hover:border-[#1877F2]/40 hover:bg-[#1877F2]/15 hover:text-[#1877F2]"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/[0.08] bg-white/[0.03] text-white/60 transition hover:border-[#1877F2]/40 hover:bg-[#1877F2]/15 hover:text-[#1877F2]"
                 >
                   <FacebookIcon className="h-3.5 w-3.5" />
                 </a>
@@ -869,7 +869,7 @@ function NewsModal({
                   target="_blank"
                   rel="noopener noreferrer"
                   title="Share on X"
-                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/[0.08] bg-white/[0.03] text-white/45 transition hover:border-white/30 hover:bg-white/10 hover:text-white"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/[0.08] bg-white/[0.03] text-white/60 transition hover:border-white/30 hover:bg-white/10 hover:text-white"
                 >
                   <svg className="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 24 24">
                     <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
@@ -965,7 +965,7 @@ function SocialLinks({ social, href, size }: SocialLinksProps) {
           rel="noopener noreferrer"
           onClick={(e) => e.stopPropagation()}
           title="Open LinkedIn Post"
-          className="flex h-6 w-6 items-center justify-center rounded-full border border-white/[0.08] bg-white/[0.03] text-white/35 transition-all duration-200 hover:border-[#0A66C2]/50 hover:text-[#0A66C2]"
+          className="flex h-6 w-6 items-center justify-center rounded-full border border-white/[0.08] bg-white/[0.03] text-white/55 transition-all duration-200 hover:border-[#0A66C2]/50 hover:text-[#0A66C2]"
         >
           <LinkedInIcon className="h-3 w-3" />
         </a>
@@ -977,7 +977,7 @@ function SocialLinks({ social, href, size }: SocialLinksProps) {
           rel="noopener noreferrer"
           onClick={(e) => e.stopPropagation()}
           title="Open Facebook Post"
-          className="flex h-6 w-6 items-center justify-center rounded-full border border-white/[0.08] bg-white/[0.03] text-white/35 transition-all duration-200 hover:border-[#1877F2]/50 hover:text-[#1877F2]"
+          className="flex h-6 w-6 items-center justify-center rounded-full border border-white/[0.08] bg-white/[0.03] text-white/55 transition-all duration-200 hover:border-[#1877F2]/50 hover:text-[#1877F2]"
         >
           <FacebookIcon className="h-3 w-3" />
         </a>
@@ -989,7 +989,7 @@ function SocialLinks({ social, href, size }: SocialLinksProps) {
           rel="noopener noreferrer"
           onClick={(e) => e.stopPropagation()}
           title="Open Instagram Post"
-          className="flex h-6 w-6 items-center justify-center rounded-full border border-white/[0.08] bg-white/[0.03] text-white/35 transition-all duration-200 hover:border-[#E1306C]/50 hover:text-[#E1306C]"
+          className="flex h-6 w-6 items-center justify-center rounded-full border border-white/[0.08] bg-white/[0.03] text-white/55 transition-all duration-200 hover:border-[#E1306C]/50 hover:text-[#E1306C]"
         >
           <InstagramIcon className="h-3 w-3" />
         </a>
@@ -1001,7 +1001,7 @@ function SocialLinks({ social, href, size }: SocialLinksProps) {
           rel="noopener noreferrer"
           onClick={(e) => e.stopPropagation()}
           title="Open External Article"
-          className="flex h-6 w-6 items-center justify-center rounded-full border border-white/[0.08] bg-white/[0.03] text-white/35 transition-all duration-200 hover:border-brand-400/50 hover:text-brand-300"
+          className="flex h-6 w-6 items-center justify-center rounded-full border border-white/[0.08] bg-white/[0.03] text-white/55 transition-all duration-200 hover:border-brand-400/50 hover:text-brand-300"
         >
           <ExternalLink className="h-3 w-3" />
         </a>
@@ -1075,7 +1075,7 @@ function Pagination({
         onClick={() => onChange(Math.max(1, current - 1))}
         disabled={current === 1}
         aria-label="Previous page"
-        className="flex h-8 w-8 items-center justify-center rounded-full border border-white/[0.08] text-white/40 transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-30 hover:border-white/[0.18] hover:text-white"
+        className="flex h-8 w-8 items-center justify-center rounded-full border border-white/[0.08] text-white/60 transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-30 hover:border-white/[0.18] hover:text-white"
       >
         <ChevronLeft className="h-4 w-4" />
       </button>
@@ -1101,7 +1101,7 @@ function Pagination({
         onClick={() => onChange(Math.min(total, current + 1))}
         disabled={current === total}
         aria-label="Next page"
-        className="flex h-8 w-8 items-center justify-center rounded-full border border-white/[0.08] text-white/40 transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-30 hover:border-white/[0.18] hover:text-white"
+        className="flex h-8 w-8 items-center justify-center rounded-full border border-white/[0.08] text-white/60 transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-30 hover:border-white/[0.18] hover:text-white"
       >
         <ChevronRight className="h-4 w-4" />
       </button>

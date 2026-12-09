@@ -101,7 +101,7 @@ export function CTA() {
 
             <motion.p
               variants={fadeUp}
-              className="mt-12 text-[11px] uppercase tracking-[0.22em] text-white/35 font-medium"
+              className="mt-12 text-[11px] uppercase tracking-[0.22em] text-white/55 font-medium"
             >
               Free · Open to all · Nationwide
             </motion.p>
