@@ -21,12 +21,15 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
   variable: "--font-geist-mono",
   display: "swap",
+  // Only small labels use it; don't compete with the hero fonts for bandwidth.
+  preload: false,
 });
 
 const instrumentSerif = Instrument_Serif({
   subsets: ["latin"],
   weight: ["400"],
-  style: ["italic", "normal"],
+  // Only .serif-italic uses this face; the upright style was an unused download.
+  style: ["italic"],
   variable: "--font-instrument",
   display: "swap",
 });
