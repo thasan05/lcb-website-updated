@@ -3,7 +3,6 @@ import { jsonLdHtml } from "@/lib/json-ld";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { BackToTop } from "@/components/ui/BackToTop";
-import { DynamicFloatingBar } from "@/components/ui/DynamicFloatingBar";
 import { Hero } from "@/components/sections/Hero";
 import { Story } from "@/components/sections/Story";
 import { Stats } from "@/components/sections/Stats";
@@ -168,7 +167,7 @@ export default async function HomePage() {
         />
       ))}
       <Navbar />
-      <main className="relative">
+      <main id="main-content" className="relative">
         <Hero applicationsConfig={appsConfig} stats={statItems.slice(0, 3)} />
         <Story items={liveStory ?? undefined} />
         <Stats config={siteStats} />
@@ -186,7 +185,6 @@ export default async function HomePage() {
         <CTA />
       </main>
       <Footer />
-      <DynamicFloatingBar />
       <BackToTop />
     </>
   );

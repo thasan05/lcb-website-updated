@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { BackToTop } from "@/components/ui/BackToTop";
-import { DynamicFloatingBar } from "@/components/ui/DynamicFloatingBar";
 import { StructureDashboard } from "@/components/structure/StructureDashboard";
 import { getStructureData } from "@/lib/structure-sheet";
 import { siteConfig } from "@/content/site";
@@ -30,11 +29,10 @@ export default async function StructurePage() {
   return (
     <>
       <Navbar />
-      <main className="relative">
+      <main id="main-content" className="relative">
         <StructureDashboard data={data} />
       </main>
       <Footer />
-      <DynamicFloatingBar />
       <BackToTop />
     </>
   );

@@ -17,10 +17,10 @@ export function LorApplyForm({ config }: Props) {
 
   if (!config.open) {
     return (
-      <main className="flex min-h-[70vh] items-center justify-center px-4">
+      <main id="main-content" className="flex min-h-[70vh] items-center justify-center px-4">
         <div className="text-center">
           <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full border border-white/[0.08] bg-white/[0.04]">
-            <FileText className="h-7 w-7 text-white/30" />
+            <FileText className="h-7 w-7 text-white/55" />
           </div>
           <h2 className="text-xl font-bold text-white">Applications Closed</h2>
           <p className="mt-2 text-sm text-white/50">{config.closedMessage}</p>
@@ -37,7 +37,7 @@ export function LorApplyForm({ config }: Props) {
 
   if (submitted) {
     return (
-      <main className="flex min-h-[70vh] items-center justify-center px-4">
+      <main id="main-content" className="flex min-h-[70vh] items-center justify-center px-4">
         <div className="text-center">
           <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full border border-emerald-500/20 bg-emerald-500/[0.08]">
             <CheckCircle2 className="h-8 w-8 text-emerald-400" />
@@ -82,15 +82,15 @@ export function LorApplyForm({ config }: Props) {
 
   const inputCls =
     "w-full rounded-xl border border-white/[0.08] bg-white/[0.04] px-3.5 py-2.5 text-sm text-white placeholder-white/30 outline-none transition focus:border-[#4F9CEB]/40 focus:bg-white/[0.06]";
-  const labelCls = "block text-xs font-medium uppercase tracking-wider text-white/40 mb-1.5";
+  const labelCls = "block text-xs font-medium uppercase tracking-wider text-white/60 mb-1.5";
 
   return (
-    <main className="min-h-screen px-4 py-16 sm:px-6 lg:px-8">
+    <main id="main-content" className="min-h-screen px-4 pb-16 pt-28 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-2xl">
         {/* Back link */}
         <Link
           href="/"
-          className="mb-8 inline-flex items-center gap-1.5 text-sm text-white/40 transition hover:text-white/70"
+          className="mb-8 inline-flex items-center gap-1.5 text-sm text-white/60 transition hover:text-white/70"
         >
           <ArrowLeft className="h-3.5 w-3.5" /> Back to site
         </Link>
@@ -102,7 +102,7 @@ export function LorApplyForm({ config }: Props) {
           </div>
           <div>
             <h1 className="text-2xl font-bold text-white">LOR Application</h1>
-            <p className="mt-1 text-sm text-white/45">
+            <p className="mt-1 text-sm text-white/60">
               LinkedIn Community Bangladesh — Letter of Recommendation
             </p>
           </div>

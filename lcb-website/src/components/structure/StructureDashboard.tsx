@@ -1,8 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { useState, useEffect } from "react";
 import type { StructureData } from "@/data/structure-data";
 
 interface Props {
@@ -90,17 +88,6 @@ export function StructureDashboard({ data }: Props) {
       </div>
 
       <div className="relative z-10 mx-auto max-w-[1180px] px-4 sm:px-6 lg:px-8">
-        {/* Navigation Breadcrumb / Back link */}
-        <div className="mb-6 flex items-center text-sm">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-4 py-1.5 text-xs font-medium text-white/70 backdrop-blur-md transition-colors hover:border-white/20 hover:bg-white/[0.08] hover:text-white"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            <span>Back to Home</span>
-          </Link>
-        </div>
-
         {/* Hero Section */}
         <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-[1.1fr_1fr] mb-8">
           <div>
