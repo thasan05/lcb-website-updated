@@ -40,6 +40,9 @@
 }
 
 html {
+  /* framer-motion's useScroll measures targets against the root scroll
+     container and needs it positioned. */
+  position: relative;
   background: rgb(var(--bg-base));
   color-scheme: dark;
   overflow-x: hidden;
