@@ -92,6 +92,7 @@ export function NetworkGraph({ className }: { className?: string }) {
             r={n.size * 1.8}
             fill="url(#nodeGlow)"
             opacity="0.35"
+            className="node-drift"
             style={{
               transformOrigin: `${n.x}px ${n.y}px`,
               animation: `nodeDrift 12s ease-in-out ${n.delay}s infinite`,
@@ -111,8 +112,9 @@ export function NetworkGraph({ className }: { className?: string }) {
             fill={accentColors[n.accent as keyof typeof accentColors]}
             className="node-pulse"
             style={{
+              // No per-dot drop-shadow: a CSS filter on an animated SVG node forces a
+              // full repaint every frame. The glow halos above already carry the light.
               animationDelay: `${n.delay}s`,
-              filter: "drop-shadow(0 0 2px rgba(79,156,235,0.8))",
             }}
           />
         ))}

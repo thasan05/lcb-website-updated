@@ -9,6 +9,7 @@ import { ToastProvider } from "@/components/ui/Toast";
 import { WebMCP } from "@/components/ui/WebMCP";
 import { MotionProvider } from "@/components/motion/MotionProvider";
 import { SmoothScrollProvider } from "@/components/motion/SmoothScroll";
+import { OffscreenPause } from "@/components/motion/OffscreenPause";
 
 const geistSans = Geist({
   subsets: ["latin"],
@@ -20,12 +21,15 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
   variable: "--font-geist-mono",
   display: "swap",
+  // Only small labels use it; don't compete with the hero fonts for bandwidth.
+  preload: false,
 });
 
 const instrumentSerif = Instrument_Serif({
   subsets: ["latin"],
   weight: ["400"],
-  style: ["italic", "normal"],
+  // Only .serif-italic uses this face; the upright style was an unused download.
+  style: ["italic"],
   variable: "--font-instrument",
   display: "swap",
 });
@@ -103,6 +107,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <ScrollProgress />
               <CustomCursor />
               <WebMCP />
+              <OffscreenPause />
               {children}
             </ToastProvider>
           </SmoothScrollProvider>

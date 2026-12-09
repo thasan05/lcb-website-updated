@@ -171,8 +171,8 @@ function MasonryCard({ image, index, onClick }: MasonryCardProps) {
     >
       {/* Skeleton */}
       <div
-        className={`absolute inset-0 animate-pulse bg-gradient-to-br from-white/[0.05] to-white/[0.01] transition-opacity duration-700 ${
-          loaded ? "opacity-0" : "opacity-100"
+        className={`absolute inset-0 bg-gradient-to-br from-white/[0.05] to-white/[0.01] transition-opacity duration-700 ${
+          loaded ? "opacity-0" : "opacity-100 animate-pulse"
         }`}
       />
 

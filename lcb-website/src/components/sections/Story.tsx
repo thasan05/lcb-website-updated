@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { motion, useInView, useScroll, useTransform } from "framer-motion";
 import { useRef, useState, useEffect } from "react";
 import { Container } from "@/components/ui/Container";
 import { Section } from "@/components/ui/Section";
@@ -27,21 +27,25 @@ function CyclingImage({
 }) {
   const images = item.srcs && item.srcs.length > 1 ? item.srcs : [item.src];
   const [activeIdx, setActiveIdx] = useState(0);
+  // Only cycle while on screen: each tick re-renders and runs a 1.4s crossfade.
+  const firstRef = useRef<HTMLImageElement>(null);
+  const inView = useInView(firstRef, { margin: "100px" });
 
   useEffect(() => {
-    if (images.length <= 1) return;
+    if (images.length <= 1 || !inView) return;
     const id = setInterval(
       () => setActiveIdx((i) => (i + 1) % images.length),
       3600
     );
     return () => clearInterval(id);
-  }, [images.length]);
+  }, [images.length, inView]);
 
   return (
     <>
       {images.map((src, i) => (
         <Image
           key={src}
+          ref={i === 0 ? firstRef : undefined}
           src={src}
           alt={item.alt}
           fill
@@ -49,8 +53,9 @@ function CyclingImage({
           priority={priority && i === 0}
           className={[
             "object-cover",
-            "transition-opacity duration-[1400ms] ease-in-out",
-            hover ? "group-hover:scale-105 transition-transform duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)]" : "",
+            // One transition list, or the hover zoom would cancel the crossfade
+            hover ? "transition-[opacity,transform] group-hover:scale-105" : "transition-opacity",
+            "duration-[1400ms] ease-in-out",
             i === activeIdx ? "opacity-100" : "opacity-0",
           ]
             .filter(Boolean)
