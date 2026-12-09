@@ -66,8 +66,8 @@ export function EventImage({
       <div
         aria-hidden
         className={cn(
-          "absolute inset-0 bg-gradient-to-br from-white/[0.05] to-white/[0.01] animate-pulse transition-opacity duration-700",
-          loaded && "opacity-0 pointer-events-none"
+          "absolute inset-0 bg-gradient-to-br from-white/[0.05] to-white/[0.01] transition-opacity duration-700",
+          loaded ? "opacity-0 pointer-events-none" : "animate-pulse"
         )}
       />
 

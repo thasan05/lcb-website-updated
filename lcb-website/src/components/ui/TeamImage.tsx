@@ -47,8 +47,8 @@ export function TeamImage({
       <div
         aria-hidden
         className={cn(
-          "absolute inset-0 bg-gradient-to-br from-white/[0.06] to-white/[0.02] animate-pulse transition-opacity duration-700",
-          loaded && "opacity-0 pointer-events-none"
+          "absolute inset-0 bg-gradient-to-br from-white/[0.06] to-white/[0.02] transition-opacity duration-700",
+          loaded ? "opacity-0 pointer-events-none" : "animate-pulse"
         )}
       />
 
@@ -62,11 +62,11 @@ export function TeamImage({
         className={cn(
           "object-cover",
           // Zoom on hover — parent must have className="group"
-          "transition-all duration-[1000ms] ease-out group-hover:scale-[1.06]",
+          // One transition list: two transition-* classes would cancel each other in cn()
+          "transition-[opacity,transform,filter] duration-700 ease-out group-hover:scale-[1.06]",
           // Grayscale treatment
           grayscale && "grayscale group-hover:grayscale-0",
           // Fade in on load to prevent jarring pop
-          "transition-opacity duration-700",
           loaded ? "opacity-100" : "opacity-0",
           imageClassName
         )}

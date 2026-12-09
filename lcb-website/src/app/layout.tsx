@@ -9,6 +9,7 @@ import { ToastProvider } from "@/components/ui/Toast";
 import { WebMCP } from "@/components/ui/WebMCP";
 import { MotionProvider } from "@/components/motion/MotionProvider";
 import { SmoothScrollProvider } from "@/components/motion/SmoothScroll";
+import { OffscreenPause } from "@/components/motion/OffscreenPause";
 
 const geistSans = Geist({
   subsets: ["latin"],
@@ -103,6 +104,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <ScrollProgress />
               <CustomCursor />
               <WebMCP />
+              <OffscreenPause />
               {children}
             </ToastProvider>
           </SmoothScrollProvider>

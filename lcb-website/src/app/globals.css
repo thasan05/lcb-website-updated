@@ -493,6 +493,13 @@ main, header, footer { position: relative; z-index: 2; }
   animation: heroRise 0.65s var(--ease-out) both;
 }
 
+/* Set by OffscreenPause: stop looping animations nobody can see. */
+[data-offscreen] *,
+[data-offscreen] *::before,
+[data-offscreen] *::after {
+  animation-play-state: paused !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-iteration-count: 1 !important;
