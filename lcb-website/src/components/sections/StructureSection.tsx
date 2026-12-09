@@ -3,7 +3,10 @@
 import Link from "next/link";
 import { GitFork, ChevronRight, Users, Building2, GraduationCap } from "lucide-react";
 
-export function StructureSection() {
+type StructureSummary = { people: number; departments: number; universities: number };
+
+/** Counts come from the same live sheet as /structure, so the two always match. */
+export function StructureSection({ summary }: { summary: StructureSummary }) {
   return (
     <section id="structure" className="relative py-12 sm:py-16">
       {/* Ambient glow */}
@@ -42,22 +45,22 @@ export function StructureSection() {
 
                 <p className="mt-2 max-w-2xl text-sm leading-relaxed text-white/60">
                   A transparent breakdown of LinkedIn Community Bangladesh leadership, Central Team departments,
-                  initiatives, and nationwide Campus Leads across 65+ universities and institutions.
+                  initiatives, and nationwide Campus Leads across {summary.universities} universities and institutions.
                 </p>
 
                 {/* Quick stats pills */}
                 <div className="mt-4 flex flex-wrap items-center gap-2.5">
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs font-medium text-white/80">
                     <Users className="h-3 w-3 text-blue-400" />
-                    <span>270+ Total Members</span>
+                    <span>{summary.people} Team Members</span>
                   </span>
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs font-medium text-white/80">
                     <Building2 className="h-3 w-3 text-cyan-400" />
-                    <span>13 Central Departments</span>
+                    <span>{summary.departments} Central Departments</span>
                   </span>
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs font-medium text-white/80">
                     <GraduationCap className="h-3 w-3 text-amber-400" />
-                    <span>65+ Universities</span>
+                    <span>{summary.universities} Universities</span>
                   </span>
                 </div>
               </div>

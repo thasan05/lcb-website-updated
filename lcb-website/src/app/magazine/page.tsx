@@ -9,13 +9,16 @@ import { FooterLive } from "@/components/layout/FooterLive";
 export const revalidate = 300;
 
 export const metadata: Metadata = {
-  title: "Magazine · LinkedIn Community Bangladesh",
+  title: "Magazine",
   description: "Browse and read all issues of the LCB Magazine — monthly insights from Bangladesh's professional community.",
   openGraph: {
     title: "LCB Magazine",
     description: "Monthly magazine from LinkedIn Community Bangladesh",
     siteName: "LCB Magazine",
+    url: `${siteConfig.url}/magazine`,
+    images: [{ url: siteConfig.ogImage, width: 1200, height: 630 }],
   },
+  alternates: { canonical: "/magazine" },
 };
 
 const MAGAZINE_BASE = "https://magazine.linkedincommunitybangladesh.com";

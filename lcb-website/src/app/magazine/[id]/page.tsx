@@ -32,13 +32,13 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { id } = await params;
   const mag = await getMagazine(id);
-  if (!mag) return { title: "Issue Not Found · LCB Magazine" };
+  if (!mag) return { title: "Issue not found · Magazine" };
 
   const url    = `${MAGAZINE_BASE}/${mag.id}`;
   const images = mag.coverUrl ? [{ url: mag.coverUrl, width: 800, height: 1120 }] : [];
 
   return {
-    title:       `${mag.title} · LCB Magazine`,
+    title:       `${mag.title} · Magazine`,
     description: `Read and download the ${mag.title} issue of the LCB Magazine.`,
     openGraph: {
       title:       mag.title,

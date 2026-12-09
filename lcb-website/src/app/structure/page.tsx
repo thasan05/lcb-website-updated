@@ -10,7 +10,7 @@ import { siteConfig } from "@/content/site";
 export const revalidate = 300; // Auto-regenerates every 5 minutes from live Google Sheet
 
 export const metadata: Metadata = {
-  title: "Organizational Hierarchy & Headcount | LinkedIn Community Bangladesh",
+  title: "Organizational Hierarchy & Headcount",
   description:
     "Explore the official organizational structure, leadership hierarchy, central departments, campus leads, and initiatives of LinkedIn Community Bangladesh.",
   openGraph: {
@@ -21,6 +21,7 @@ export const metadata: Metadata = {
     siteName: siteConfig.name,
     images: [{ url: siteConfig.ogImage, width: 1200, height: 630 }],
   },
+  alternates: { canonical: "/structure" },
 };
 
 export default async function StructurePage() {

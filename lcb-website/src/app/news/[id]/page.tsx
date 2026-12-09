@@ -53,7 +53,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { id } = await params;
   const item = await getNewsItem(id);
-  if (!item) return { title: "News Not Found · LCB Newsroom" };
+  if (!item) return { title: "News not found · Newsroom" };
 
   const baseUrl = getBaseUrl();
   const pageUrl = `${baseUrl}/news/${item.id}`;
@@ -84,7 +84,7 @@ export async function generateMetadata({
 
   return {
     metadataBase: new URL(baseUrl),
-    title: `${item.title} · LCB Newsroom`,
+    title: `${item.title} · Newsroom`,
     description: broadDesc,
     category: item.category,
     authors: [{ name: "LinkedIn Community Bangladesh", url: baseUrl }],

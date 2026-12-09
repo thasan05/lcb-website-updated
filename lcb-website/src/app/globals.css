@@ -479,6 +479,17 @@ main, header, footer { position: relative; z-index: 2; }
   animation: heroIn 0.65s var(--ease-out) both;
 }
 
+/* Headline + subhead are the LCP candidates: rise in without starting at
+   opacity 0, so the browser counts them as painted on first frame. */
+@keyframes heroRise {
+  from { transform: translateY(14px); }
+  to   { transform: translateY(0); }
+}
+
+.hero-rise {
+  animation: heroRise 0.65s var(--ease-out) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-iteration-count: 1 !important;
@@ -488,6 +499,7 @@ main, header, footer { position: relative; z-index: 2; }
   /* Disable spatial translation, scale, and spring physics while preserving opacity & color transitions */
   .will-change-transform,
   .hero-anim,
+  .hero-rise,
   .tilt-card,
   .word-reveal > span {
     transform: none !important;

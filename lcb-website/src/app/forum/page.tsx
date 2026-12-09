@@ -10,9 +10,17 @@ import { BackToTop } from "@/components/ui/BackToTop";
 export const revalidate = 300;
 
 export const metadata = {
-  title: `Forum · ${siteConfig.shortName}`,
+  title: "Forum",
   description:
     "Thought leadership, career stories, and professional wisdom from Bangladesh's top professionals.",
+  alternates: { canonical: "/forum" },
+  openGraph: {
+    title: "LCB Forum",
+    description: "Thought leadership, career stories, and professional wisdom from Bangladesh's top professionals.",
+    url: `${siteConfig.url}/forum`,
+    siteName: siteConfig.name,
+    images: [{ url: siteConfig.ogImage, width: 1200, height: 630 }],
+  },
 };
 
 function ForumEmptyState() {

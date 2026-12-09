@@ -2,7 +2,7 @@ import Link from "next/link";
 import { kvGet } from "@/lib/kv";
 import { getApplicationsConfig } from "@/lib/admin";
 import type { NewsItem } from "@/content/news";
-import type { Event } from "@/content/events";
+import { effectiveEventStatus, type Event } from "@/content/events";
 import type { Article } from "@/content/articles";
 import type { PressItem } from "@/content/press";
 
@@ -34,7 +34,7 @@ export default async function AdminDashboardPage() {
     kvGet<PressItem[]>("data:press").catch(() => [] as PressItem[]),
   ]);
 
-  const upcomingCount = events.filter((e) => e.status === "upcoming").length;
+  const upcomingCount = events.filter((e) => effectiveEventStatus(e) === "upcoming").length;
   const featuredNews  = news.find((n) => n.featured);
 
   const totalViews = analytics.reduce((s, d) => s + d.views, 0);

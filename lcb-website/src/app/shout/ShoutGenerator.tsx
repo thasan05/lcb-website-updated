@@ -56,7 +56,10 @@ function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
 /*  Milestones data                                                     */
 /* ------------------------------------------------------------------ */
 
-const MILESTONES = [
+export type Milestone = { value: string; label: string };
+
+// Fallback only; the page passes the live site stats.
+const MILESTONES: Milestone[] = [
   { value: "24K+", label: "Lives Impacted" },
   { value: "125+", label: "Campus Leads" },
   { value: "250+", label: "Sessions Hosted" },
@@ -67,7 +70,7 @@ const MILESTONES = [
 /*  Canvas card renderer                                                */
 /* ------------------------------------------------------------------ */
 
-function drawCard(canvas: HTMLCanvasElement, data: CardData, date: string) {
+function drawCard(canvas: HTMLCanvasElement, data: CardData, date: string, milestones: Milestone[]) {
   const W = 1680, H = 944;
   canvas.width = W;
   canvas.height = H;
@@ -180,7 +183,7 @@ function drawCard(canvas: HTMLCanvasElement, data: CardData, date: string) {
   lines.slice(0, 4).forEach((l, i) => ctx.fillText(l, 44*s, msgTop + i*lineH));
 
   // ── Milestones — footer copyright style, single centred line ────────
-  const msText = MILESTONES.map((m) => `${m.value} ${m.label}`).join("   ·   ");
+  const msText = milestones.map((m) => `${m.value} ${m.label}`).join("   ·   ");
   ctx.fillStyle = "rgba(255,255,255,0.22)";
   ctx.font = `400 ${9*s}px Inter, sans-serif`;
   ctx.textAlign = "center";
@@ -229,7 +232,7 @@ function drawCard(canvas: HTMLCanvasElement, data: CardData, date: string) {
 /*  Card Preview (DOM — live preview only)                             */
 /* ------------------------------------------------------------------ */
 
-function CardPreview({ data, date }: { data: CardData; date: string }) {
+function CardPreview({ data, date, milestones }: { data: CardData; date: string; milestones: Milestone[] }) {
   const displayMsg = `“${data.message || "Your outstanding contribution to the community has inspired everyone around you."}”`;
 
   return (
@@ -277,7 +280,7 @@ function CardPreview({ data, date }: { data: CardData; date: string }) {
 
       {/* Milestones — footer copyright style, single line */}
       <div style={{ position:"absolute", bottom:10, left:0, right:0, textAlign:"center", fontSize:9, fontWeight:400, color:"rgba(255,255,255,0.22)", letterSpacing:"0.06em" }}>
-        {MILESTONES.map((m, i) => (
+        {milestones.map((m, i) => (
           <span key={m.value}>{i > 0 && <span style={{ margin:"0 6px", opacity:0.4 }}>·</span>}<span style={{ fontWeight:600 }}>{m.value}</span> {m.label}</span>
         ))}
       </div>
@@ -305,7 +308,7 @@ function CardPreview({ data, date }: { data: CardData; date: string }) {
 /*  Main Generator                                                      */
 /* ------------------------------------------------------------------ */
 
-export function ShoutGenerator() {
+export function ShoutGenerator({ milestones = MILESTONES }: { milestones?: Milestone[] }) {
   const [downloaded, setDownloaded] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [date, setDate] = useState("");
@@ -334,7 +337,7 @@ export function ShoutGenerator() {
     setDownloading(true);
     try {
       const canvas = document.createElement("canvas");
-      drawCard(canvas, data, date);
+      drawCard(canvas, data, date, milestones);
       const link = document.createElement("a");
       link.download = `lcb-shoutout-${data.toName.replace(/\s+/g, "-").toLowerCase() || "card"}.png`;
       link.href = canvas.toDataURL("image/png");
@@ -353,7 +356,7 @@ export function ShoutGenerator() {
   const handleShare = async () => {
     if (!isReady) return;
     const canvas = document.createElement("canvas");
-    drawCard(canvas, data, date);
+    drawCard(canvas, data, date, milestones);
     canvas.toBlob(async (blob) => {
       if (!blob) return;
       const fname = `lcb-shoutout-${(data.toName || "card").replace(/\s+/g,"-").toLowerCase()}.png`;
@@ -515,7 +518,7 @@ export function ShoutGenerator() {
                   transformOrigin:"top left",
                   transform:`scale(${previewScale})`,
                 }}>
-                  <CardPreview data={data} date={date} />
+                  <CardPreview data={data} date={date} milestones={milestones} />
                 </div>
               </div>
             </div>

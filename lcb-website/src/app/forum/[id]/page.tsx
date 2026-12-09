@@ -30,13 +30,13 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { id } = await params;
   const article = await getArticle(id);
-  if (!article) return { title: "Article Not Found · LCB Forum" };
+  if (!article) return { title: "Article not found · Forum" };
 
   const url    = `${FORUM_BASE}/${article.id}`;
   const images = article.coverImage ? [{ url: article.coverImage, width: 1200, height: 630 }] : [];
 
   return {
-    title:       `${article.title} · LCB Forum`,
+    title:       `${article.title} · Forum`,
     description: article.excerpt,
     openGraph: {
       title:       article.title,

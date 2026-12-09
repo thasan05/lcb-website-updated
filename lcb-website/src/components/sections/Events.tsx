@@ -12,7 +12,7 @@ import { GlassCard } from "@/components/ui/GlassCard";
 import { Stagger } from "@/components/motion/Stagger";
 import { FadeIn } from "@/components/motion/FadeIn";
 import { SafeHtml } from "@/components/ui/RichTextEditor";
-import { events as staticEvents, type Event } from "@/content/events";
+import { events as staticEvents, effectiveEventStatus, type Event } from "@/content/events";
 import { cn } from "@/lib/utils";
 
 const PAST_PER_PAGE   = 4;
@@ -24,7 +24,13 @@ export function Events({ liveEvents }: { liveEvents?: Event[] }) {
   const [query,     setQuery]     = useState("");
   const [fmtFilter, setFmtFilter] = useState<string>("All");
 
-  const source = (liveEvents ?? staticEvents).filter((e) => e.published !== false);
+  const source = useMemo(
+    () =>
+      (liveEvents ?? staticEvents)
+        .filter((e) => e.published !== false)
+        .map((e) => ({ ...e, status: effectiveEventStatus(e) })),
+    [liveEvents]
+  );
 
   // Search + format filter applied first
   const filtered = useMemo(() => {

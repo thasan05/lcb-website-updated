@@ -2,7 +2,7 @@ import Link from "next/link";
 import { siteConfig } from "@/content/site";
 
 export const metadata = {
-  title: `Page not found · ${siteConfig.shortName}`,
+  title: "Page not found",
   robots: { index: false, follow: true },
 };
 
