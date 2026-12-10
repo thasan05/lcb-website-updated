@@ -62,7 +62,7 @@ export type Milestone = { value: string; label: string };
 // Fallback only; the page passes the live site stats.
 const MILESTONES: Milestone[] = [
   { value: "24K+", label: "Lives Impacted" },
-  { value: "125+", label: "Campus Leads" },
+  { value: "174+", label: "Campus Leads" },
   { value: "250+", label: "Sessions Hosted" },
   { value: "1st",  label: "In Bangladesh" },
 ];

@@ -84,7 +84,13 @@ export default async function HomePage() {
   // the bundled JSON otherwise.
   const teamTabs = teamCategories.map((c) => {
     const live = teamData[c.id];
-    return { ...c, members: live && live.length > 0 ? live : c.members };
+    const members = live && live.length > 0 ? live : c.members;
+    // Keep the campus-lead tab in step with the headline figure.
+    const description =
+      c.id === "campus-leads" && structure.n_cl > 0
+        ? `${structure.n_cl}+ student leaders representing LCB across ${structure.n_uni}+ universities nationwide.`
+        : c.description;
+    return { ...c, members, description };
   });
   const structureSummary = {
     people: 2 + structure.n_central + structure.n_cl,

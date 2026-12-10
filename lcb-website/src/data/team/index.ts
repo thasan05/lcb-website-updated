@@ -22,7 +22,7 @@ export const teamCategories: TeamCategory[] = [
   {
     id: "campus-leads",
     label: "Campus Leads",
-    description: "151 student leaders representing LCB across 67+ universities nationwide.",
+    description: "174+ student leaders representing LCB across 67+ universities nationwide.",
     members: campusLeads,
   },
   {
