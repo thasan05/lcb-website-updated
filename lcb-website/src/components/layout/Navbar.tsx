@@ -43,7 +43,10 @@ export function Navbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Active-section indicator via IntersectionObserver
+  // Active-section indicator: the nav section that crosses a line 40% down the
+  // viewport. An IntersectionObserver with ratio thresholds never fired for
+  // sections taller than the viewport (Team, Newsroom), so the pill stuck on
+  // whichever short section came before them.
   useEffect(() => {
     const ids = navigation
       .filter((n) => n.href.startsWith("#"))
@@ -53,18 +56,31 @@ export function Navbar() {
       .filter((el): el is HTMLElement => el !== null);
     if (elements.length === 0) return;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible[0]) setActive(`#${visible[0].target.id}`);
-      },
-      { rootMargin: "-35% 0px -45% 0px", threshold: [0.1, 0.5, 1] }
-    );
-
-    elements.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const line = window.innerHeight * 0.4;
+      let current = "";
+      for (const el of elements) {
+        const r = el.getBoundingClientRect();
+        if (r.top <= line && r.bottom > line) {
+          current = `#${el.id}`;
+          break;
+        }
+      }
+      setActive((prev) => (prev === current ? prev : current));
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      if (frame) cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, []);
 
   useEffect(() => {

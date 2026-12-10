@@ -14,6 +14,7 @@ import { FadeIn } from "@/components/motion/FadeIn";
 import { SafeHtml } from "@/components/ui/RichTextEditor";
 import { events as staticEvents, effectiveEventStatus, type Event } from "@/content/events";
 import { cn } from "@/lib/utils";
+import { siteConfig } from "@/content/site";
 
 const PAST_PER_PAGE   = 4;
 const FORMATS         = ["Online", "On-Campus", "Hybrid"] as const;
@@ -31,6 +32,17 @@ export function Events({ liveEvents }: { liveEvents?: Event[] }) {
         .map((e) => ({ ...e, status: effectiveEventStatus(e) })),
     [liveEvents]
   );
+
+  // Span of years the event list covers (was a hard-coded "Q2 — Q3 · 2026").
+  const yearLabel = useMemo(() => {
+    const years = source
+      .map((e) => Number(e.date.slice(0, 4)))
+      .filter((y) => Number.isFinite(y) && y > 2000);
+    if (years.length === 0) return "Events";
+    const lo = Math.min(...years);
+    const hi = Math.max(...years);
+    return lo === hi ? `Sessions · ${hi}` : `Sessions · ${lo} — ${hi}`;
+  }, [source]);
 
   // Search + format filter applied first
   const filtered = useMemo(() => {
@@ -95,7 +107,7 @@ export function Events({ liveEvents }: { liveEvents?: Event[] }) {
           <FadeIn className="hidden items-center gap-3 lg:flex">
             <span className="h-px w-12 bg-gradient-to-r from-brand-400 to-transparent" />
             <span className="text-[11px] uppercase tracking-[0.2em] text-white/60">
-              Q2 — Q3 · 2026
+              {yearLabel}
             </span>
           </FadeIn>
         </div>
@@ -180,10 +192,34 @@ export function Events({ liveEvents }: { liveEvents?: Event[] }) {
               </Stagger>
             ) : !hasFilters ? (
               <FadeIn>
-                <div className="mt-16 rounded-2xl border border-white/[0.06] bg-white/[0.02] py-14 text-center">
-                  <p className="text-sm text-white/60">
-                    No upcoming events right now — check back soon.
+                <div className="mt-16 rounded-2xl border border-white/[0.06] bg-white/[0.02] px-6 py-12 text-center">
+                  <Calendar className="mx-auto h-6 w-6 text-brand-300/70" aria-hidden />
+                  <p className="mt-4 font-display text-lg font-medium text-white/85">
+                    The next session is being planned.
                   </p>
+                  <p className="mx-auto mt-2 max-w-md text-sm text-white/60">
+                    New events are announced on our LinkedIn page and Facebook group first.
+                    Follow along so you don&apos;t miss the next one.
+                  </p>
+                  <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+                    <a
+                      href={siteConfig.socials.linkedin}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-medium text-ink-100 transition hover:bg-white/90 focus-ring"
+                    >
+                      Follow on LinkedIn <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+                    </a>
+                    {past.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setPastOpen(true)}
+                        className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.12] px-4 py-2 text-sm font-medium text-white/75 transition hover:border-white/[0.24] hover:text-white focus-ring"
+                      >
+                        Browse {past.length} past sessions <ChevronDown className="h-3.5 w-3.5" aria-hidden />
+                      </button>
+                    )}
+                  </div>
                 </div>
               </FadeIn>
             ) : null}
