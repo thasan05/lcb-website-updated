@@ -9,6 +9,7 @@ import { SafeHtml } from "@/components/ui/RichTextEditor";
 import { FooterLive } from "@/components/layout/FooterLive";
 import { BackToTop } from "@/components/ui/BackToTop";
 import { ShareButtons } from "./ShareButtons";
+import { jsonLdHtml } from "@/lib/json-ld";
 
 export const revalidate = 300;
 
@@ -69,6 +70,39 @@ export default async function ArticlePage({
 
   const shareUrl = `${FORUM_BASE}/${article.id}`;
 
+  const articleJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: article.title,
+    description: article.excerpt,
+    url: shareUrl,
+    mainEntityOfPage: { "@type": "WebPage", "@id": shareUrl },
+    datePublished: article.date,
+    ...(article.coverImage ? { image: [article.coverImage] } : {}),
+    ...(article.tags?.length ? { keywords: article.tags.join(", ") } : {}),
+    author: {
+      "@type": "Person",
+      name: article.authorName,
+      ...(article.authorDesignation ? { jobTitle: article.authorDesignation } : {}),
+      ...(article.authorCompany ? { worksFor: { "@type": "Organization", name: article.authorCompany } } : {}),
+    },
+    publisher: {
+      "@type": "Organization",
+      name: siteConfig.name,
+      url: siteConfig.url,
+      logo: { "@type": "ImageObject", url: `${siteConfig.url}/logo.svg` },
+    },
+  };
+  const breadcrumbJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: siteConfig.url },
+      { "@type": "ListItem", position: 2, name: "Forum", item: `${FORUM_BASE}/` },
+      { "@type": "ListItem", position: 3, name: article.title, item: shareUrl },
+    ],
+  };
+
   const initials = article.authorName
     .split(" ")
     .slice(0, 2)
@@ -78,6 +112,8 @@ export default async function ArticlePage({
 
   return (
     <div className="flex min-h-screen flex-col bg-[rgb(var(--bg-base,10,10,15))] text-white">
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdHtml(articleJsonLd)} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdHtml(breadcrumbJsonLd)} />
       {/* Header */}
       <SubpageHeader section="Forum" sectionHref={`${FORUM_BASE}/`} back={{ href: `${FORUM_BASE}/`, label: "All articles" }} />
 

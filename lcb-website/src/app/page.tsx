@@ -115,10 +115,21 @@ export default async function HomePage() {
       name: e.title,
       startDate: e.date,
       description: e.description,
-      location: {
-        "@type": "Place",
-        name: e.location,
-      },
+      url: e.href || `${siteConfig.url}/#events`,
+      ...(e.image
+        ? { image: [e.image.startsWith("http") ? e.image : `${siteConfig.url}${e.image.startsWith("/") ? "" : "/"}${e.image}`] }
+        : {}),
+      ...(e.speaker?.name ? { performer: { "@type": "Person", name: e.speaker.name } } : {}),
+      // Online events need a VirtualLocation; hybrid ones list both.
+      location:
+        e.format === "Online"
+          ? { "@type": "VirtualLocation", url: e.href || `${siteConfig.url}/#events` }
+          : e.format === "Hybrid"
+          ? [
+              { "@type": "Place", name: e.location, address: { "@type": "PostalAddress", streetAddress: e.location, addressCountry: "BD" } },
+              { "@type": "VirtualLocation", url: e.href || `${siteConfig.url}/#events` },
+            ]
+          : { "@type": "Place", name: e.location, address: { "@type": "PostalAddress", streetAddress: e.location, addressCountry: "BD" } },
       eventStatus: "https://schema.org/EventScheduled",
       eventAttendanceMode:
         e.format === "Online"

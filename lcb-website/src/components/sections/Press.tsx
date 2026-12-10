@@ -10,7 +10,7 @@ export function Press({ items }: Props) {
   if (published.length === 0) return null;
 
   return (
-    <section className="relative py-14">
+    <section id="press" className="relative py-14 scroll-mt-24">
       {/* Ambient background glow */}
       <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
         <div className="h-48 w-[600px] rounded-full bg-[#4F9CEB]/[0.04] blur-3xl" />
