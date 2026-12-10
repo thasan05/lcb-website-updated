@@ -1,9 +1,22 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, CheckCircle2, FileText } from "lucide-react";
 import type { LorConfig } from "@/content/lor";
+
+const DRAFT_KEY = "lcb:lor-draft";
+/** Matches MAX_FIELD_CHARS in /api/lor/submit. */
+const MAX_FIELD_CHARS = 2000;
+
+// Browser autofill and mobile keyboard hints for the default question ids.
+// Questions an admin adds with other ids fall back to a plain text input.
+const FIELD_HINTS: Record<string, { type?: string; autoComplete?: string; inputMode?: "email" | "tel" | "text" }> = {
+  "full-name":  { autoComplete: "name" },
+  email:        { type: "email", autoComplete: "email", inputMode: "email" },
+  phone:        { type: "tel", autoComplete: "tel", inputMode: "tel" },
+  university:   { autoComplete: "organization" },
+};
 
 interface Props {
   config: LorConfig;
@@ -14,6 +27,48 @@ export function LorApplyForm({ config }: Props) {
   const [submitting, setSubmitting] = useState(false);
   const [submitted,  setSubmitted]  = useState(false);
   const [error,      setError]      = useState("");
+  const [restored,   setRestored]   = useState(false);
+  const errorRef = useRef<HTMLDivElement>(null);
+
+  // Keep a local draft so a refresh or a dropped connection doesn't wipe long
+  // answers. Cleared once the application is submitted.
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(DRAFT_KEY);
+      if (!raw) return;
+      const draft = JSON.parse(raw) as unknown;
+      if (draft && typeof draft === "object" && !Array.isArray(draft)) {
+        const clean: Record<string, string> = {};
+        for (const [k, v] of Object.entries(draft as Record<string, unknown>)) {
+          if (typeof v === "string") clean[k] = v.slice(0, MAX_FIELD_CHARS);
+        }
+        if (Object.values(clean).some((v) => v.trim())) {
+          setAnswers(clean);
+          setRestored(true);
+        }
+      }
+    } catch { /* storage unavailable or corrupt: start empty */ }
+  }, []);
+
+  useEffect(() => {
+    if (submitted) return;
+    const t = setTimeout(() => {
+      try {
+        if (Object.values(answers).some((v) => v.trim())) localStorage.setItem(DRAFT_KEY, JSON.stringify(answers));
+      } catch { /* quota or private mode */ }
+    }, 400);
+    return () => clearTimeout(t);
+  }, [answers, submitted]);
+
+  useEffect(() => {
+    if (error) errorRef.current?.focus();
+  }, [error]);
+
+  function clearDraft() {
+    try { localStorage.removeItem(DRAFT_KEY); } catch { /* ignore */ }
+    setAnswers({});
+    setRestored(false);
+  }
 
   if (!config.open) {
     return (
@@ -70,11 +125,23 @@ export function LorApplyForm({ config }: Props) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ answers }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "Submission failed");
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) {
+        throw new Error(
+          data.error ??
+            (res.status === 429
+              ? "Too many attempts. Please wait a few minutes and try again."
+              : "Submission failed. Please try again; your answers are saved on this device.")
+        );
+      }
+      try { localStorage.removeItem(DRAFT_KEY); } catch { /* ignore */ }
       setSubmitted(true);
     } catch (err) {
-      setError((err as Error).message);
+      setError(
+        err instanceof TypeError
+          ? "Couldn't reach the server. Check your connection and try again; your answers are saved on this device."
+          : (err as Error).message
+      );
     } finally {
       setSubmitting(false);
     }
@@ -111,8 +178,21 @@ export function LorApplyForm({ config }: Props) {
         {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-5">
           {error && (
-            <div className="rounded-xl border border-red-500/20 bg-red-500/[0.08] px-4 py-3 text-sm text-red-300">
+            <div
+              ref={errorRef}
+              tabIndex={-1}
+              role="alert"
+              className="rounded-xl border border-red-500/20 bg-red-500/[0.08] px-4 py-3 text-sm text-red-300 outline-none"
+            >
               {error}
+            </div>
+          )}
+          {restored && (
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-[#4F9CEB]/20 bg-[#4F9CEB]/[0.06] px-4 py-2.5 text-xs text-white/70" role="status">
+              <span>We restored the draft you started on this device.</span>
+              <button type="button" onClick={clearDraft} className="shrink-0 font-medium text-[#7BB8F0] hover:text-white">
+                Start over
+              </button>
             </div>
           )}
 
@@ -126,17 +206,24 @@ export function LorApplyForm({ config }: Props) {
               </label>
 
               {q.type === "textarea" ? (
-                <textarea
-                  id={fieldId}
-                  className={inputCls + " resize-none"}
-                  rows={4}
-                  placeholder={q.placeholder}
-                  required={q.required}
-                  value={answers[q.id] ?? ""}
-                  onChange={(e) =>
-                    setAnswers((prev) => ({ ...prev, [q.id]: e.target.value }))
-                  }
-                />
+                <>
+                  <textarea
+                    id={fieldId}
+                    className={inputCls + " resize-y min-h-[7rem]"}
+                    rows={4}
+                    placeholder={q.placeholder}
+                    required={q.required}
+                    maxLength={MAX_FIELD_CHARS}
+                    aria-describedby={`${fieldId}-count`}
+                    value={answers[q.id] ?? ""}
+                    onChange={(e) =>
+                      setAnswers((prev) => ({ ...prev, [q.id]: e.target.value }))
+                    }
+                  />
+                  <p id={`${fieldId}-count`} className="mt-1 text-right text-[11px] text-white/40">
+                    {(answers[q.id] ?? "").length.toLocaleString()} / {MAX_FIELD_CHARS.toLocaleString()}
+                  </p>
+                </>
               ) : q.type === "select" ? (
                 <select
                   id={fieldId}
@@ -175,10 +262,13 @@ export function LorApplyForm({ config }: Props) {
               ) : (
                 <input
                   id={fieldId}
-                  type={q.id === "email" ? "email" : "text"}
+                  type={FIELD_HINTS[q.id]?.type ?? "text"}
+                  autoComplete={FIELD_HINTS[q.id]?.autoComplete}
+                  inputMode={FIELD_HINTS[q.id]?.inputMode}
                   className={inputCls}
                   placeholder={q.placeholder}
                   required={q.required}
+                  maxLength={MAX_FIELD_CHARS}
                   value={answers[q.id] ?? ""}
                   onChange={(e) =>
                     setAnswers((prev) => ({ ...prev, [q.id]: e.target.value }))
