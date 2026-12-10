@@ -28,8 +28,9 @@ function CyclingImage({
   const images = item.srcs && item.srcs.length > 1 ? item.srcs : [item.src];
   const [activeIdx, setActiveIdx] = useState(0);
   // Only cycle while on screen: each tick re-renders and runs a 1.4s crossfade.
-  const firstRef = useRef<HTMLImageElement>(null);
-  const inView = useInView(firstRef, { margin: "100px" });
+  // Observe an always-mounted sentinel: slides mount and unmount as they cycle.
+  const sentinelRef = useRef<HTMLSpanElement>(null);
+  const inView = useInView(sentinelRef, { margin: "100px" });
 
   useEffect(() => {
     if (images.length <= 1 || !inView) return;
@@ -40,12 +41,20 @@ function CyclingImage({
     return () => clearInterval(id);
   }, [images.length, inView]);
 
+  // Mount only the slide on screen, the one fading out and the next one
+  // (so it is already loaded when its turn comes). Mounting every slide made
+  // the browser fetch all ~20 story photos (~1.9 MB) right after the hero,
+  // since lazy loading can't tell stacked slides apart.
+  const n = images.length;
+  const mounted = (i: number) =>
+    n <= 3 || i === activeIdx || i === (activeIdx + 1) % n || i === (activeIdx - 1 + n) % n;
+
   return (
     <>
-      {images.map((src, i) => (
+      <span ref={sentinelRef} aria-hidden className="pointer-events-none absolute inset-0" />
+      {images.map((src, i) => mounted(i) && (
         <Image
           key={src}
-          ref={i === 0 ? firstRef : undefined}
           src={src}
           alt={item.alt}
           fill
