@@ -25,7 +25,7 @@ import { GlassCard } from "@/components/ui/GlassCard";
 import { Stagger } from "@/components/motion/Stagger";
 import { FadeIn } from "@/components/motion/FadeIn";
 import { SafeHtml } from "@/components/ui/RichTextEditor";
-import { news as staticNews, type NewsItem, type NewsCategory } from "@/content/news";
+import type { NewsItem, NewsCategory } from "@/content/news";
 import { cn } from "@/lib/utils";
 import {
   getNewsCanonicalUrl,
@@ -101,14 +101,15 @@ async function copyToClipboard(text: string): Promise<boolean> {
   return false;
 }
 
-export function News({ liveNews }: { liveNews?: NewsItem[] }) {
+/** `items` is resolved on the server (live KV list, else the bundled JSON). */
+export function News({ items }: { items: NewsItem[] }) {
   const [page, setPage] = useState(1);
   const [query, setQuery] = useState("");
   const [catFilter, setCatFilter] = useState<NewsCategory | "All">("All");
   const [selectedItem, setSelectedItem] = useState<NewsItem | null>(null);
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
 
-  const source = (liveNews ?? staticNews).filter((n) => n.published !== false);
+  const source = items.filter((n) => n.published !== false);
 
   // Search + category filter
   const sorted = useMemo(() => {

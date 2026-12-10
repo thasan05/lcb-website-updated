@@ -12,14 +12,16 @@ import { GlassCard } from "@/components/ui/GlassCard";
 import { Stagger } from "@/components/motion/Stagger";
 import { FadeIn } from "@/components/motion/FadeIn";
 import { SafeHtml } from "@/components/ui/RichTextEditor";
-import { events as staticEvents, effectiveEventStatus, type Event } from "@/content/events";
+import type { Event } from "@/content/events";
+import { effectiveEventStatus } from "@/content/event-status";
 import { cn } from "@/lib/utils";
 import { siteConfig } from "@/content/site";
 
 const PAST_PER_PAGE   = 4;
 const FORMATS         = ["Online", "On-Campus", "Hybrid"] as const;
 
-export function Events({ liveEvents }: { liveEvents?: Event[] }) {
+/** `events` is resolved on the server (live KV list, else the bundled JSON). */
+export function Events({ events }: { events: Event[] }) {
   const [pastPage,  setPastPage]  = useState(1);
   const [pastOpen,  setPastOpen]  = useState(false);
   const [query,     setQuery]     = useState("");
@@ -27,10 +29,10 @@ export function Events({ liveEvents }: { liveEvents?: Event[] }) {
 
   const source = useMemo(
     () =>
-      (liveEvents ?? staticEvents)
+      events
         .filter((e) => e.published !== false)
         .map((e) => ({ ...e, status: effectiveEventStatus(e) })),
-    [liveEvents]
+    [events]
   );
 
   // Span of years the event list covers (was a hard-coded "Q2 — Q3 · 2026").

@@ -24,8 +24,8 @@ import { kvGet } from "@/lib/kv";
 import { siteConfig } from "@/content/site";
 import { teamCategories, type TeamMember } from "@/data/team";
 import { TEAM_KEYS, syncRosterIfStale } from "@/lib/team-roster";
-import { effectiveEventStatus, type Event } from "@/content/events";
-import type { NewsItem } from "@/content/news";
+import { effectiveEventStatus, events as staticEvents, type Event } from "@/content/events";
+import { news as staticNews, type NewsItem } from "@/content/news";
 import type { Article } from "@/content/articles";
 import type { PressItem } from "@/content/press";
 import type { LorConfig } from "@/content/lor";
@@ -191,10 +191,10 @@ export default async function HomePage() {
         <Hero applicationsConfig={appsConfig} stats={statItems.slice(0, 3)} />
         <Story items={liveStory ?? undefined} />
         <Stats config={siteStats} />
-        <Events liveEvents={liveEvents ?? undefined} />
+        <Events events={liveEvents ?? staticEvents} />
         <Team categories={teamTabs} />
         <Gallery liveManifest={liveGallery ?? undefined} />
-        <News liveNews={liveNews ?? undefined} />
+        <News items={liveNews ?? staticNews} />
         <Press items={livePress ?? []} />
         <Forum articles={liveArticles ?? []} />
         {lorConfig && (
