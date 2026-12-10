@@ -1,11 +1,11 @@
 import { NextResponse, after } from "next/server";
 import type { NextRequest } from "next/server";
-import { kvGet, kvUpdate, KvContentionError } from "@/lib/kv";
+import { kvGet, KvContentionError } from "@/lib/kv";
+import { addLorSubmission } from "@/lib/lor-store";
 import { rateLimit, rateLimitResponse, getClientIp } from "@/lib/rate-limit";
 import type { LorConfig, LorSubmission } from "@/content/lor";
 
 const CONFIG_KEY = "data:lor-config";
-const SUBS_KEY   = "data:lor-submissions";
 const MAX_BYTES  = 32 * 1024;
 const MAX_FIELD_CHARS = 2000;
 
@@ -133,9 +133,9 @@ export async function POST(req: NextRequest) {
       status: "pending",
     };
 
-    // Atomic append — two applicants submitting at the same moment must not
-    // overwrite each other. A dropped submission is unrecoverable.
-    await kvUpdate<LorSubmission[]>(SUBS_KEY, (current) => [submission, ...(current ?? [])]);
+    // One record per application (see lib/lor-store.ts): concurrent
+    // submissions never touch the same key, and nothing grows unbounded.
+    await addLorSubmission(submission);
 
     // after() keeps the function alive until the email is sent; a bare
     // un-awaited promise can be cut off once the response is returned.

@@ -1,19 +1,19 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { kvGet, kvSet, kvUpdate } from "@/lib/kv";
+import { kvGet, kvSet } from "@/lib/kv";
+import { listLorSubmissions, updateLorSubmission, deleteLorSubmission } from "@/lib/lor-store";
 import { revalidateContent } from "@/lib/revalidate";
-import { isValidId, parseBody, errorResponse, NotFoundError } from "@/lib/api-validation";
+import { isValidId, parseBody, errorResponse } from "@/lib/api-validation";
 import type { LorConfig, LorSubmission } from "@/content/lor";
 
 const CONFIG_KEY = "data:lor-config";
-const SUBS_KEY   = "data:lor-submissions";
 const MAX_BYTES  = 64 * 1024;
 
 export async function GET() {
   try {
     const [config, submissions] = await Promise.all([
       kvGet<LorConfig>(CONFIG_KEY),
-      kvGet<LorSubmission[]>(SUBS_KEY).catch(() => [] as LorSubmission[]),
+      listLorSubmissions(),
     ]);
     return NextResponse.json({ config, submissions: submissions ?? [] });
   } catch (e) {
@@ -50,16 +50,9 @@ export async function PUT(req: NextRequest) {
         return NextResponse.json({ error: "Status must be one of: pending, approved, rejected" }, { status: 400 });
       if (notes !== undefined && typeof notes !== "string")
         return NextResponse.json({ error: "Invalid notes" }, { status: 400 });
-      // Atomic: a status change must not clobber a submission that arrives
-      // between the read and the write.
-      await kvUpdate<LorSubmission[]>(SUBS_KEY, (current) => {
-        const subs = current ?? [];
-        if (!subs.some((s) => s.id === id)) throw new NotFoundError();
-        return subs.map((s) =>
-          s.id === id
-            ? { ...s, status: status as LorSubmission["status"], ...(notes !== undefined ? { notes } : {}) }
-            : s
-        );
+      await updateLorSubmission(id, {
+        status: status as LorSubmission["status"],
+        ...(notes !== undefined ? { notes: notes as string } : {}),
       });
       return NextResponse.json({ ok: true });
     }
@@ -76,9 +69,7 @@ export async function DELETE(req: NextRequest) {
     const { id } = (typeof body === "object" && body !== null ? body : {}) as { id?: unknown };
     if (!isValidId(id))
       return NextResponse.json({ error: "Missing id" }, { status: 400 });
-    await kvUpdate<LorSubmission[]>(SUBS_KEY, (current) =>
-      (current ?? []).filter((s) => s.id !== id)
-    );
+    await deleteLorSubmission(id);
     return NextResponse.json({ ok: true });
   } catch (e) {
     return errorResponse(e, "Failed to delete LOR submission", 400);
