@@ -40,7 +40,10 @@ type GalleryManifest = { version: number; categories: GalleryCategory[]; images:
 export const revalidate = 300;
 
 export const metadata: Metadata = {
-  alternates: { canonical: "/" },
+  alternates: {
+    canonical: "/",
+    types: { "application/rss+xml": [{ url: "/feed.xml", title: `${siteConfig.name} — Newsroom` }] },
+  },
 };
 
 async function getTeamData(): Promise<Record<string, TeamMember[]>> {
