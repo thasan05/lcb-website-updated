@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, useCallback } from "react";
+import { useEffect, useId, useMemo, useRef, useState, useCallback } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { Search, X, Users, Newspaper, Calendar, Compass, ArrowUpRight } from "lucide-react";
+import { Search, X, Users, Newspaper, Calendar, Compass, ArrowUpRight, PenLine, BookOpen } from "lucide-react";
 import { useLenis } from "@/components/motion/SmoothScroll";
 import type { SearchEntry, SearchKind } from "./search-index";
 
@@ -17,12 +17,20 @@ function loadIndex(): Promise<IndexModule> {
   return indexPromise;
 }
 
+let remotePromise: Promise<SearchEntry[]> | null = null;
+function loadRemote(mod: IndexModule): Promise<SearchEntry[]> {
+  remotePromise ??= mod.loadRemoteEntries();
+  return remotePromise;
+}
+
 const ICONS: Record<SearchKind, React.ReactNode> = {
   page:    <ArrowUpRight className="h-3.5 w-3.5" />,
   section: <Compass className="h-3.5 w-3.5" />,
   member:  <Users className="h-3.5 w-3.5" />,
   event:   <Calendar className="h-3.5 w-3.5" />,
   news:    <Newspaper className="h-3.5 w-3.5" />,
+  article: <PenLine className="h-3.5 w-3.5" />,
+  magazine: <BookOpen className="h-3.5 w-3.5" />,
 };
 
 const SUGGESTIONS = ["Events", "Campus Lead", "Magazine", "LOR", "Newsroom"];
@@ -41,10 +49,17 @@ export function SearchModal() {
   const { scrollTo } = useLenis();
   const listId = useId();
 
-  const results: SearchEntry[] = mod ? mod.searchIndex(mod.getSearchIndex(), q) : [];
+  const [remote, setRemote] = useState<SearchEntry[]>([]);
+  const fullIndex = useMemo(() => (mod ? [...mod.getSearchIndex(), ...remote] : []), [mod, remote]);
+  const results: SearchEntry[] = mod ? mod.searchIndex(fullIndex, q) : [];
 
   const prefetch = useCallback(() => {
-    loadIndex().then(setMod).catch(() => { indexPromise = null; });
+    loadIndex()
+      .then((m) => {
+        setMod(m);
+        return loadRemote(m).then(setRemote);
+      })
+      .catch(() => { indexPromise = null; });
   }, []);
 
   const close = useCallback(() => {
@@ -71,6 +86,8 @@ export function SearchModal() {
       } else {
         router.push("/" + href);
       }
+    } else if (/^https?:\/\//.test(href)) {
+      window.location.assign(href);
     } else {
       router.push(href);
     }

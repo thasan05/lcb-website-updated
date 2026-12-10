@@ -8,14 +8,14 @@ import { news } from "@/content/news";
  * initial page bundle.
  */
 
-export type SearchKind = "page" | "section" | "member" | "event" | "news";
+export type SearchKind = "page" | "section" | "member" | "event" | "news" | "article" | "magazine";
 
 export type SearchEntry = {
   id: string;
   title: string;
   subtitle: string;
   section: string;
-  /** "#anchor" for a homepage section, "/path" for a route. */
+  /** "#anchor" for a homepage section, "/path" for a route, or an absolute URL. */
   href: string;
   kind: SearchKind;
   /** Lower-cased title + subtitle + section + keywords, built once. */
@@ -82,6 +82,34 @@ export function getSearchIndex(): SearchEntry[] {
     }));
   cached = [...DESTINATIONS, ...members, ...eventEntries, ...newsEntries].map(finish);
   return cached;
+}
+
+/**
+ * Forum articles and magazine issues live only in KV, so they come from
+ * /api/search-index. A failed fetch just leaves them out.
+ */
+export async function loadRemoteEntries(): Promise<SearchEntry[]> {
+  try {
+    const res = await fetch("/api/search-index");
+    if (!res.ok) return [];
+    const data = (await res.json()) as Array<{
+      id: string; title: string; subtitle: string; section: string; href: string; keywords?: string;
+    }>;
+    if (!Array.isArray(data)) return [];
+    return data.map((d) =>
+      finish({
+        id: d.id,
+        title: d.title,
+        subtitle: d.subtitle,
+        section: d.section,
+        href: d.href,
+        kind: d.section === "Magazine" ? "magazine" : "article",
+        keywords: d.keywords,
+      })
+    );
+  } catch {
+    return [];
+  }
 }
 
 /**
