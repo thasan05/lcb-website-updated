@@ -77,6 +77,12 @@ export default async function HomePage() {
     getStructureData(),
   ]);
   const statItems = siteStats.items;
+  // Resolve each team tab on the server: the live roster when KV has one,
+  // the bundled JSON otherwise.
+  const teamTabs = teamCategories.map((c) => {
+    const live = teamData[c.id];
+    return { ...c, members: live && live.length > 0 ? live : c.members };
+  });
   const structureSummary = {
     people: 2 + structure.n_central + structure.n_cl,
     departments: structure.depts.length,
@@ -183,7 +189,7 @@ export default async function HomePage() {
         <Story items={liveStory ?? undefined} />
         <Stats config={siteStats} />
         <Events liveEvents={liveEvents ?? undefined} />
-        <Team liveMembers={teamData} />
+        <Team categories={teamTabs} />
         <Gallery liveManifest={liveGallery ?? undefined} />
         <News liveNews={liveNews ?? undefined} />
         <Press items={livePress ?? []} />

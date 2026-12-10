@@ -188,7 +188,6 @@ export function NewsShareButtons({ url, title, category, dateLabel, summary }: P
       <button
         type="button"
         onClick={copyRichPreview}
-        aria-label="Copy story summary for sharing"
         title={copiedPreview ? "Summary copied to clipboard" : "Copy the title, date, summary and link"}
         className="hidden md:inline-flex h-9 items-center gap-1.5 rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 text-xs font-medium text-white/60 transition hover:border-brand-400/30 hover:bg-white/[0.06] hover:text-brand-300"
       >

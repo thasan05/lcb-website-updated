@@ -244,14 +244,15 @@ export function Story({ items }: { items?: GalleryItem[] }) {
           <div className="relative mt-6 overflow-hidden">
             <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-24 bg-gradient-to-r from-ink-100 to-transparent" />
             <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-24 bg-gradient-to-l from-ink-100 to-transparent" />
-            <div className="flex">
+            <div className="marquee-pause flex overflow-hidden">
               <div
-                className="flex shrink-0 items-center gap-10 pr-10"
+                className="marquee-track flex shrink-0 items-center gap-10 pr-10"
                 style={{ animation: "marquee 45s linear infinite" }}
               >
                 {[...universities, ...universities].map((u, i) => (
                   <span
                     key={`u-${i}`}
+                    aria-hidden={i >= universities.length || undefined}
                     className="shrink-0 font-display text-2xl font-medium tracking-tight text-white/60 transition-colors hover:text-white sm:text-3xl"
                   >
                     {u}

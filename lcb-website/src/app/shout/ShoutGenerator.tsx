@@ -514,12 +514,12 @@ export function ShoutGenerator({ milestones = MILESTONES }: { milestones?: Miles
         </div>
 
         {/* Footer */}
-        <footer className="mt-12 border-t border-white/[0.06] pt-6">
+        <div className="mt-12 border-t border-white/[0.06] pt-6">
           <div className="flex flex-col items-start justify-between gap-4 text-xs text-white/60 sm:flex-row sm:items-center">
             <p>© {new Date().getFullYear()} LinkedIn Community Bangladesh. All rights reserved.</p>
             <FooterLive />
           </div>
-        </footer>
+        </div>
       </div>
     </div>
   );
