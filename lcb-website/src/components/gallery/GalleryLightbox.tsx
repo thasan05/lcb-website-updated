@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useCallback } from "react";
+import { useEffect, useCallback, useRef } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, ChevronLeft, ChevronRight } from "lucide-react";
@@ -49,11 +49,35 @@ export function GalleryLightbox({
     return () => window.removeEventListener("keydown", handler);
   }, [prev, next, onClose]);
 
-  // Lock body scroll while open
+  // Lock body scroll while open; move focus into the viewer and give it back
+  // to the photo that opened it on close.
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null;
     document.body.style.overflow = "hidden";
-    return () => { document.body.style.overflow = ""; };
+    closeRef.current?.focus({ preventScroll: true });
+    return () => {
+      document.body.style.overflow = "";
+      opener?.focus?.({ preventScroll: true });
+    };
   }, []);
+
+  // Keep Tab inside the viewer.
+  const trapFocus = (e: React.KeyboardEvent) => {
+    if (e.key !== "Tab" || !dialogRef.current) return;
+    const nodes = Array.from(dialogRef.current.querySelectorAll<HTMLElement>("button"));
+    if (nodes.length === 0) return;
+    const first = nodes[0];
+    const last = nodes[nodes.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  };
+
+  // Neighbours are fetched ahead so arrowing through photos doesn't stall.
+  const neighbours = [images[currentIndex - 1], images[currentIndex + 1]].filter(
+    (img): img is LightboxImage => Boolean(img)
+  );
 
   return (
     <motion.div
@@ -61,11 +85,19 @@ export function GalleryLightbox({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.25 }}
+      ref={dialogRef}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Photo viewer"
+      onKeyDown={trapFocus}
       className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/92 backdrop-blur-xl"
       onClick={onClose}
+      data-lenis-prevent
     >
       {/* Close */}
       <button
+        ref={closeRef}
+        type="button"
         onClick={onClose}
         className="absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-white/[0.12] bg-white/[0.06] text-white/70 transition-all duration-200 hover:border-white/20 hover:bg-white/[0.10] hover:text-white"
         aria-label="Close lightbox"
@@ -74,9 +106,15 @@ export function GalleryLightbox({
       </button>
 
       {/* Counter */}
-      <div className="absolute left-1/2 top-4 -translate-x-1/2 rounded-full border border-white/[0.10] bg-black/40 px-3 py-1 text-[11px] font-medium tracking-wider text-white/50 backdrop-blur">
-        {currentIndex + 1} / {images.length}
+      <div aria-live="polite" className="absolute left-1/2 top-4 -translate-x-1/2 rounded-full border border-white/[0.10] bg-black/40 px-3 py-1 text-[11px] font-medium tracking-wider text-white/50 backdrop-blur">
+        <span className="sr-only">Photo </span>{currentIndex + 1}<span className="sr-only"> of</span><span aria-hidden> /</span> {images.length}
       </div>
+
+      {neighbours.map((img) => (
+        <div key={`pre-${img.id}`} aria-hidden className="pointer-events-none absolute h-px w-px overflow-hidden opacity-0">
+          <Image src={img.src} alt="" width={1400} height={900} sizes="(max-width: 768px) 100vw, 80vw" loading="eager" />
+        </div>
+      ))}
 
       {/* Prev arrow */}
       <AnimatePresence>

@@ -167,7 +167,12 @@ function MasonryCard({ image, index, onClick }: MasonryCardProps) {
       role="button"
       aria-label={`View: ${image.alt}`}
       tabIndex={0}
-      onKeyDown={(e) => e.key === "Enter" && onClick()}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onClick();
+        }
+      }}
     >
       {/* Skeleton */}
       <div
