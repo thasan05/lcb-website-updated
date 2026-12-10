@@ -101,6 +101,7 @@ export default async function MagazinePage() {
       {/* Header */}
       <SubpageHeader section="Magazine" />
 
+      <main id="main-content" className="flex flex-1 flex-col">
       {/* Hero */}
       <section className="relative overflow-hidden border-b border-white/[0.06]">
         <div
@@ -123,7 +124,7 @@ export default async function MagazinePage() {
       </section>
 
       {/* Grid */}
-      <main id="main-content" className="flex-1">
+      <div className="flex-1">
         <div className="mx-auto max-w-7xl px-4 py-8 sm:py-12 sm:px-6 lg:px-8">
           {magazines.length === 0 ? (
             <div className="py-24 text-center">
@@ -146,6 +147,7 @@ export default async function MagazinePage() {
             </div>
           )}
         </div>
+      </div>
       </main>
 
       <footer className="border-t border-white/[0.06]">

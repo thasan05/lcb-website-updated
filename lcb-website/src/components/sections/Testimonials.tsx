@@ -47,9 +47,9 @@ function MarqueeRow({
   direction: "left" | "right";
 }) {
   return (
-    <div className="flex overflow-hidden">
+    <div className="marquee-pause flex overflow-hidden">
       <div
-        className="flex shrink-0 gap-6 pr-6"
+        className="marquee-track flex shrink-0 gap-6 pr-6"
         style={{
           animation: `marquee ${direction === "left" ? "60s" : "75s"} linear infinite`,
           animationDirection: direction === "right" ? "reverse" : "normal",
@@ -58,6 +58,9 @@ function MarqueeRow({
         {items.map((t, i) => (
           <article
             key={`${t.id}-${i}`}
+            // The second half repeats the first for a seamless loop; hide it
+            // from screen readers so each quote is announced once.
+            aria-hidden={i >= items.length / 2 || undefined}
             className="group relative w-[min(85vw,360px)] shrink-0 overflow-hidden rounded-3xl border border-white/[0.08] bg-gradient-to-b from-white/[0.04] to-white/[0.01] p-6 transition-colors duration-500 hover:border-white/[0.14] sm:w-[440px] sm:p-9"
           >
             {/* Top highlight */}

@@ -174,14 +174,13 @@ export function SearchModal() {
         onClick={() => setOpen(true)}
         onMouseEnter={prefetch}
         onFocus={prefetch}
-        aria-label="Search the site"
         aria-haspopup="dialog"
         aria-keyshortcuts={isMac ? "Meta+K" : "Control+K"}
         className="group flex items-center gap-2 rounded-full border border-white/[0.10] bg-white/[0.04] px-3 py-1.5 text-xs text-white/60 backdrop-blur transition-all hover:border-white/[0.18] hover:text-white/70 focus-ring"
       >
         <Search className="h-3.5 w-3.5" aria-hidden />
-        <span className="hidden sm:inline">Search</span>
-        <kbd className="hidden rounded bg-white/[0.08] px-1.5 py-0.5 text-[10px] sm:inline" suppressHydrationWarning>
+        <span className="sr-only sm:not-sr-only">Search</span>
+        <kbd aria-hidden className="hidden rounded bg-white/[0.08] px-1.5 py-0.5 text-[10px] sm:inline" suppressHydrationWarning>
           {isMac ? "⌘K" : "Ctrl K"}
         </kbd>
       </button>

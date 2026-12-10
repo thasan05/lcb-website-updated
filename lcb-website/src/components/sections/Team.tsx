@@ -11,38 +11,29 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { FadeIn } from "@/components/motion/FadeIn";
 import { TeamCategoryNav } from "@/components/team/TeamCategoryNav";
 import { TeamCard } from "@/components/team/TeamCard";
-import { teamCategories, type TeamMember, type TeamCategoryId } from "@/data/team";
+import type { TeamCategory } from "@/data/team";
 
 const INITIAL_VISIBLE = 4;
 
 type Props = {
-  liveMembers?: Record<string, TeamMember[]>;
+  /**
+   * Categories with members already resolved on the server (live KV roster,
+   * falling back to the bundled JSON). Passing them in keeps the ~70 KB roster
+   * out of the client bundle; it only travels once, in the RSC payload.
+   */
+  categories: TeamCategory[];
 };
 
-export function Team({ liveMembers = {} }: Props) {
-  const [activeCategoryId, setActiveCategoryId] = useState(teamCategories[0].id);
+export function Team({ categories }: Props) {
+  const [activeCategoryId, setActiveCategoryId] = useState(categories[0]?.id);
   const [showAll, setShowAll] = useState(false);
   const [showScrollHint, setShowScrollHint] = useState(true);
 
-  const handleCategoryChange = (id: TeamCategoryId) => {
+  const handleCategoryChange = (id: TeamCategory["id"]) => {
     setActiveCategoryId(id);
     setShowAll(false);
     setShowScrollHint(false);
   };
-
-  const categories = teamCategories.map((c) => {
-    const live = liveMembers[c.id];
-    const members =
-      live && live.length >= c.members.length
-        ? live
-        : live && live.length > 0
-        ? live
-        : c.members;
-    return {
-      ...c,
-      members,
-    };
-  });
 
   const activeCategory =
     categories.find((c) => c.id === activeCategoryId) || categories[0];
