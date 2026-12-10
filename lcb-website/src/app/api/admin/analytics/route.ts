@@ -1,20 +1,13 @@
 import { NextResponse } from "next/server";
-import { kvGet } from "@/lib/kv";
+import { getDailyViews } from "@/lib/analytics";
 
-// Returns last 14 days of page-view counts.
-// Protected by admin middleware (/api/admin/* requires auth cookie).
-export async function GET() {
+// Returns daily visit counts, oldest first: last 14 days by default, up to 90
+// with ?days=N. Protected by admin middleware (/api/admin/* requires auth cookie).
+export async function GET(req: Request) {
   try {
-    const days: { date: string; label: string; views: number }[] = [];
-    for (let i = 13; i >= 0; i--) {
-      const d = new Date();
-      d.setDate(d.getDate() - i);
-      const date  = d.toISOString().slice(0, 10);
-      const label = d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
-      const views = await kvGet<number>(`analytics:views:${date}`).catch(() => 0);
-      days.push({ date, label, views: views ?? 0 });
-    }
-    return NextResponse.json(days);
+    const n = Number(new URL(req.url).searchParams.get("days") ?? 14);
+    const days = Number.isFinite(n) ? Math.min(Math.max(Math.trunc(n), 1), 90) : 14;
+    return NextResponse.json(await getDailyViews(days));
   } catch {
     return NextResponse.json([], { status: 500 });
   }

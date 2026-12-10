@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { kvGet } from "@/lib/kv";
 import { getApplicationsConfig } from "@/lib/admin";
+import { getViewsSummary } from "@/lib/analytics";
 import type { NewsItem } from "@/content/news";
 import { effectiveEventStatus, type Event } from "@/content/events";
 import type { Article } from "@/content/articles";
@@ -8,28 +9,13 @@ import type { PressItem } from "@/content/press";
 
 export const dynamic = "force-dynamic";
 
-async function getAnalytics(): Promise<{ date: string; label: string; views: number }[]> {
-  try {
-    const days: { date: string; label: string; views: number }[] = [];
-    for (let i = 13; i >= 0; i--) {
-      const d = new Date();
-      d.setDate(d.getDate() - i);
-      const date  = d.toISOString().slice(0, 10);
-      const label = d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
-      const views = await kvGet<number>(`analytics:views:${date}`).catch(() => 0);
-      days.push({ date, label, views: views ?? 0 });
-    }
-    return days;
-  } catch { return []; }
-}
-
 export default async function AdminDashboardPage() {
-  const [news, events, apps, , analytics, articles, pressItems] = await Promise.all([
+  const [news, events, apps, , views, articles, pressItems] = await Promise.all([
     kvGet<NewsItem[]>("data:news"),
     kvGet<Event[]>("data:events"),
     getApplicationsConfig(),
     kvGet<{ images: unknown[] }>("data:gallery-manifest"),
-    getAnalytics(),
+    getViewsSummary(),
     kvGet<Article[]>("data:articles").catch(() => [] as Article[]),
     kvGet<PressItem[]>("data:press").catch(() => [] as PressItem[]),
   ]);
@@ -37,9 +23,16 @@ export default async function AdminDashboardPage() {
   const upcomingCount = events.filter((e) => effectiveEventStatus(e) === "upcoming").length;
   const featuredNews  = news.find((n) => n.featured);
 
-  const totalViews = analytics.reduce((s, d) => s + d.views, 0);
-  const todayViews = analytics[analytics.length - 1]?.views ?? 0;
+  const analytics  = views.days;
   const maxViews   = Math.max(...analytics.map((d) => d.views), 1);
+  const todayKey   = analytics[analytics.length - 1]?.date;
+  const viewStats  = [
+    { label: "Today",          value: views.today.toLocaleString() },
+    { label: "Last 7 days",    value: views.last7.toLocaleString(),
+      delta: views.change7 },
+    { label: "Daily avg (30d)", value: views.avg30.toLocaleString() },
+    { label: "All time",       value: views.allTime === null ? "—" : views.allTime.toLocaleString() },
+  ];
 
   const liveArticles = (articles ?? []) as Article[];
   const livePress    = (pressItems ?? []) as PressItem[];
@@ -84,23 +77,38 @@ export default async function AdminDashboardPage() {
 
       {/* Analytics — page views chart */}
       <div className="rounded-2xl border border-white/[0.07] bg-white/[0.03] p-6">
-        <div className="mb-5 flex items-center justify-between">
+        <div className="mb-5 flex flex-wrap items-start justify-between gap-4">
           <div>
-            <h2 className="text-sm font-semibold text-white">Page Views</h2>
-            <p className="mt-0.5 text-xs text-white/40">Last 14 days</p>
-          </div>
-          <div className="text-right">
-            <p className="text-2xl font-bold text-white">{totalViews.toLocaleString()}</p>
-            <p className="text-xs text-white/40">
-              {todayViews} today
+            <h2 className="text-sm font-semibold text-white">Visits</h2>
+            <p className="mt-0.5 text-xs text-white/40">
+              Last 30 days · one visit per browser session · UTC days
+              {views.best ? ` · best day ${views.best.label} (${views.best.views.toLocaleString()})` : ""}
             </p>
           </div>
         </div>
+        <dl className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {viewStats.map((v) => (
+            <div key={v.label} className="rounded-xl border border-white/[0.06] bg-white/[0.02] px-3 py-2.5">
+              <dt className="text-[11px] text-white/40">{v.label}</dt>
+              <dd className="mt-0.5 flex items-baseline gap-2">
+                <span className="text-xl font-bold text-white">{v.value}</span>
+                {"delta" in v && v.delta !== null && v.delta !== undefined && (
+                  <span
+                    className={`text-[11px] font-medium ${v.delta >= 0 ? "text-emerald-400" : "text-rose-400"}`}
+                    title="Compared with the 7 days before"
+                  >
+                    {v.delta >= 0 ? "▲" : "▼"} {Math.abs(v.delta)}%
+                  </span>
+                )}
+              </dd>
+            </div>
+          ))}
+        </dl>
         {/* Bar chart */}
-        <div className="flex h-24 items-end gap-1">
+        <div className="flex h-24 items-end gap-[3px]" role="img" aria-label={`Daily visits, last 30 days. Peak ${maxViews}.`}>
           {analytics.map((day) => {
             const heightPct = maxViews > 0 ? (day.views / maxViews) * 100 : 0;
-            const isToday   = day.date === new Date().toISOString().slice(0, 10);
+            const isToday   = day.date === todayKey;
             return (
               <div key={day.date} className="group relative flex flex-1 flex-col items-center gap-1">
                 {/* Tooltip */}
