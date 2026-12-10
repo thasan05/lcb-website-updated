@@ -327,7 +327,6 @@ export default async function NewsOGImage({
               position: "relative",
             }}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={imageSrc}
               alt={item.title}

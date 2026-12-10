@@ -1,4 +1,5 @@
 import { SubpageHeader } from "@/components/layout/SubpageHeader";
+import { jsonLdHtml } from "@/lib/json-ld";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import type { Metadata } from "next";
@@ -68,8 +69,21 @@ export default async function MagazineReaderPage({
 
   const shareUrl = `${MAGAZINE_BASE}/${mag.id}`;
 
+  const issueJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "PublicationIssue",
+    name: mag.title,
+    url: shareUrl,
+    datePublished: mag.uploadedAt,
+    ...(mag.coverUrl ? { image: mag.coverUrl } : {}),
+    encoding: { "@type": "MediaObject", encodingFormat: "application/pdf", contentUrl: mag.fileUrl },
+    isPartOf: { "@type": "Periodical", name: "LCB Magazine", url: `${MAGAZINE_BASE}/` },
+    publisher: { "@type": "Organization", name: "LinkedIn Community Bangladesh", url: "https://linkedincommunitybangladesh.com" },
+  };
+
   return (
     <div className="flex min-h-screen flex-col bg-[#0a0a0f] text-white">
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdHtml(issueJsonLd)} />
       {/* Header */}
       <SubpageHeader section="Magazine" sectionHref={`${MAGAZINE_BASE}/`} back={{ href: `${MAGAZINE_BASE}/`, label: "All issues" }} />
 

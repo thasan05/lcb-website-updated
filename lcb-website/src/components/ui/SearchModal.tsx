@@ -1,123 +1,98 @@
 "use client";
 
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useEffect, useId, useRef, useState, useCallback } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { Search, X, Users, Newspaper, Calendar } from "lucide-react";
-import { allMembers } from "@/data/team";
-import { events } from "@/content/events";
-import { news } from "@/content/news";
+import { Search, X, Users, Newspaper, Calendar, Compass, ArrowUpRight } from "lucide-react";
+import { useLenis } from "@/components/motion/SmoothScroll";
+import type { SearchEntry, SearchKind } from "./search-index";
 
-// ── Searchable index ──────────────────────────────────────────────────────────
+type IndexModule = typeof import("./search-index");
 
-type Result = {
-  id: string;
-  title: string;
-  subtitle: string;
-  section: string;
-  href: string;
-  icon: React.ReactNode;
+// The index (full team roster, events, news) loads on first open or on
+// hover/focus of the trigger, not with the page.
+let indexPromise: Promise<IndexModule> | null = null;
+function loadIndex(): Promise<IndexModule> {
+  indexPromise ??= import("./search-index");
+  return indexPromise;
+}
+
+const ICONS: Record<SearchKind, React.ReactNode> = {
+  page:    <ArrowUpRight className="h-3.5 w-3.5" />,
+  section: <Compass className="h-3.5 w-3.5" />,
+  member:  <Users className="h-3.5 w-3.5" />,
+  event:   <Calendar className="h-3.5 w-3.5" />,
+  news:    <Newspaper className="h-3.5 w-3.5" />,
 };
 
-function buildIndex(): Result[] {
-  const members: Result[] = allMembers.map((m) => ({
-    id:       `member-${m.id}`,
-    title:    m.name,
-    subtitle: m.role + (m.university ? ` · ${m.university}` : ""),
-    section:  "Team",
-    href:     "#team",
-    icon:     <Users className="h-3.5 w-3.5" />,
-  }));
-
-  const eventResults: Result[] = events.map((e) => ({
-    id:       `event-${e.id}`,
-    title:    e.title,
-    subtitle: e.dateLabel + " · " + e.location,
-    section:  "Events",
-    href:     "#events",
-    icon:     <Calendar className="h-3.5 w-3.5" />,
-  }));
-
-  const newsResults: Result[] = news.map((n) => ({
-    id:       `news-${n.id}`,
-    title:    n.title,
-    subtitle: n.category + " · " + n.date,
-    section:  "Newsroom",
-    href:     `#news-${n.id}`,
-    icon:     <Newspaper className="h-3.5 w-3.5" />,
-  }));
-
-  const coreDestinations: Result[] = [
-    {
-      id: "nav-about",
-      title: "About LCB Movement",
-      subtitle: "Our story, mission, and nationwide vision",
-      section: "About",
-      href: "#story",
-      icon: <Users className="h-3.5 w-3.5" />,
-    },
-    {
-      id: "nav-magazine",
-      title: "LCB Magazine & Editorial Issues",
-      subtitle: "Official community publication and PDF downloads",
-      section: "Magazine",
-      href: "/magazine",
-      icon: <Newspaper className="h-3.5 w-3.5" />,
-    },
-    {
-      id: "nav-lor",
-      title: "Letter of Recommendation (LOR) Portal",
-      subtitle: "Apply for official recommendation and verification",
-      section: "LOR",
-      href: "/lor/apply",
-      icon: <Calendar className="h-3.5 w-3.5" />,
-    },
-    {
-      id: "nav-shout",
-      title: "Community Shoutout Card Studio",
-      subtitle: "Generate official member badges and social graphics",
-      section: "Tools",
-      href: "/shout",
-      icon: <Users className="h-3.5 w-3.5" />,
-    },
-  ];
-
-  return [...coreDestinations, ...members, ...eventResults, ...newsResults];
-}
-
-const INDEX = buildIndex();
-
-function query(q: string): Result[] {
-  if (!q.trim()) return [];
-  const lower = q.toLowerCase();
-  return INDEX.filter(
-    (r) =>
-      r.title.toLowerCase().includes(lower) ||
-      r.subtitle.toLowerCase().includes(lower) ||
-      r.section.toLowerCase().includes(lower)
-  ).slice(0, 8);
-}
-
-// ── Component ─────────────────────────────────────────────────────────────────
+const SUGGESTIONS = ["Events", "Campus Lead", "Magazine", "LOR", "Newsroom"];
 
 export function SearchModal() {
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
   const [selected, setSelected] = useState(0);
+  const [mod, setMod] = useState<IndexModule | null>(null);
+  const [isMac, setIsMac] = useState(true);
   const inputRef = useRef<HTMLInputElement>(null);
-  const results = query(q);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+  const pathname = usePathname();
+  const router = useRouter();
+  const { scrollTo } = useLenis();
+  const listId = useId();
+
+  const results: SearchEntry[] = mod ? mod.searchIndex(mod.getSearchIndex(), q) : [];
+
+  const prefetch = useCallback(() => {
+    loadIndex().then(setMod).catch(() => { indexPromise = null; });
+  }, []);
 
   const close = useCallback(() => {
     setOpen(false);
     setQ("");
     setSelected(0);
+    // Drop a ?q= deep link so a reload doesn't reopen the modal.
+    const url = new URL(window.location.href);
+    if (url.searchParams.has("q")) {
+      url.searchParams.delete("q");
+      history.replaceState(history.state, "", url.pathname + url.search + url.hash);
+    }
   }, []);
 
-  // Cmd+K / Ctrl+K to open
+  const go = useCallback((href: string) => {
+    close();
+    if (href.startsWith("#")) {
+      if (pathname === "/") {
+        const el = document.querySelector<HTMLElement>(href);
+        if (el) {
+          scrollTo(el, { offset: -70, duration: 1.3 });
+          history.pushState(null, "", href);
+        }
+      } else {
+        router.push("/" + href);
+      }
+    } else {
+      router.push(href);
+    }
+  }, [close, pathname, router, scrollTo]);
+
+  // ⌘K / Ctrl+K toggles, "/" opens (when not typing), Escape closes.
   useEffect(() => {
+    setIsMac(/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent));
     const handler = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === "k") {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setOpen((o) => !o);
+        return;
+      }
+      if (e.key === "/" && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        const t = e.target as HTMLElement | null;
+        const typing = t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+        if (!typing) {
+          e.preventDefault();
+          setOpen(true);
+        }
+        return;
       }
       if (e.key === "Escape") close();
     };
@@ -125,12 +100,38 @@ export function SearchModal() {
     return () => document.removeEventListener("keydown", handler);
   }, [close]);
 
-  // Focus input when opened
+  // Deep link: /?q=term opens the modal with the query filled in. This is the
+  // target of the WebSite SearchAction in the homepage JSON-LD.
   useEffect(() => {
-    if (open) setTimeout(() => inputRef.current?.focus(), 50);
-  }, [open]);
+    const term = new URLSearchParams(window.location.search).get("q");
+    if (term && term.trim()) {
+      setQ(term.slice(0, 100));
+      setOpen(true);
+    }
+  }, []);
 
-  // Arrow key navigation
+  // Load the index, focus the input, and hand focus back to the trigger on close.
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (open) {
+      prefetch();
+      const t = setTimeout(() => inputRef.current?.focus(), 50);
+      wasOpen.current = true;
+      return () => clearTimeout(t);
+    }
+    if (wasOpen.current) {
+      wasOpen.current = false;
+      triggerRef.current?.focus({ preventScroll: true });
+    }
+  }, [open, prefetch]);
+
+  // Keep the highlighted option in view while arrowing through a long list.
+  useEffect(() => {
+    listRef.current
+      ?.querySelector<HTMLElement>(`[data-index="${selected}"]`)
+      ?.scrollIntoView({ block: "nearest" });
+  }, [selected]);
+
   const onKey = (e: React.KeyboardEvent) => {
     if (e.key === "ArrowDown") {
       e.preventDefault();
@@ -139,24 +140,49 @@ export function SearchModal() {
       e.preventDefault();
       setSelected((s) => Math.max(s - 1, 0));
     } else if (e.key === "Enter" && results[selected]) {
-      window.location.hash = results[selected].href.slice(1);
-      close();
+      e.preventDefault();
+      go(results[selected].href);
     }
   };
+
+  // Keep Tab focus cycling inside the dialog while it is open.
+  const trapFocus = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== "Tab") return;
+    const nodes = Array.from(
+      e.currentTarget.querySelectorAll<HTMLElement>("input, button:not([disabled])")
+    );
+    if (nodes.length === 0) return;
+    const first = nodes[0];
+    const last = nodes[nodes.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  };
+
+  const optionId = (i: number) => `${listId}-opt-${i}`;
 
   return (
     <>
       {/* Trigger button — shown in Navbar */}
       <button
+        ref={triggerRef}
         type="button"
         onClick={() => setOpen(true)}
-        aria-label="Search"
-        className="group flex items-center gap-2 rounded-full border border-white/[0.10] bg-white/[0.04] px-3 py-1.5 text-xs text-white/60 backdrop-blur transition-all hover:border-white/[0.18] hover:text-white/70"
+        onMouseEnter={prefetch}
+        onFocus={prefetch}
+        aria-label="Search the site"
+        aria-haspopup="dialog"
+        aria-keyshortcuts={isMac ? "Meta+K" : "Control+K"}
+        className="group flex items-center gap-2 rounded-full border border-white/[0.10] bg-white/[0.04] px-3 py-1.5 text-xs text-white/60 backdrop-blur transition-all hover:border-white/[0.18] hover:text-white/70 focus-ring"
       >
-        <Search className="h-3.5 w-3.5" />
+        <Search className="h-3.5 w-3.5" aria-hidden />
         <span className="hidden sm:inline">Search</span>
-        <kbd className="hidden rounded bg-white/[0.08] px-1.5 py-0.5 text-[10px] sm:inline">
-          ⌘K
+        <kbd className="hidden rounded bg-white/[0.08] px-1.5 py-0.5 text-[10px] sm:inline" suppressHydrationWarning>
+          {isMac ? "⌘K" : "Ctrl K"}
         </kbd>
       </button>
 
@@ -172,53 +198,89 @@ export function SearchModal() {
               transition={{ duration: 0.2 }}
               className="fixed inset-0 z-[9990] bg-ink-100/80 backdrop-blur-md"
               onClick={close}
+              aria-hidden
             />
 
             {/* Modal */}
             <motion.div
               key="search-modal"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Search the site"
               initial={{ opacity: 0, scale: 0.96, y: -16 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: -8 }}
               transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
               className="fixed inset-x-4 top-[10vh] z-[9991] mx-auto max-w-xl overflow-hidden rounded-2xl border border-white/[0.12] bg-[#080d24]/95 shadow-2xl backdrop-blur-2xl"
+              data-lenis-prevent
+              onKeyDown={trapFocus}
             >
               {/* Search input */}
               <div className="flex items-center gap-3 border-b border-white/[0.08] px-4 py-3">
-                <Search className="h-4 w-4 shrink-0 text-white/60" />
+                <Search className="h-4 w-4 shrink-0 text-white/60" aria-hidden />
                 <input
                   ref={inputRef}
+                  type="search"
+                  role="combobox"
+                  aria-expanded={results.length > 0}
+                  aria-controls={listId}
+                  aria-autocomplete="list"
+                  aria-activedescendant={results[selected] ? optionId(selected) : undefined}
+                  aria-label="Search team, events, news and pages"
                   value={q}
                   onChange={(e) => { setQ(e.target.value); setSelected(0); }}
                   onKeyDown={onKey}
                   placeholder="Search team, events, news…"
-                  className="flex-1 bg-transparent text-sm text-white placeholder:text-white/45 outline-none"
+                  autoComplete="off"
+                  spellCheck={false}
+                  className="flex-1 bg-transparent text-sm text-white placeholder:text-white/45 outline-none [&::-webkit-search-cancel-button]:hidden"
                 />
                 {q && (
-                  <button type="button" onClick={() => setQ("")} aria-label="Clear search" className="text-white/55 hover:text-white/70">
+                  <button
+                    type="button"
+                    onClick={() => { setQ(""); inputRef.current?.focus(); }}
+                    aria-label="Clear search"
+                    className="text-white/55 hover:text-white/70"
+                  >
                     <X className="h-3.5 w-3.5" />
                   </button>
                 )}
-                <kbd className="rounded border border-white/[0.08] px-1.5 py-0.5 text-[10px] text-white/55">
+                <button
+                  type="button"
+                  onClick={close}
+                  className="rounded border border-white/[0.08] px-1.5 py-0.5 text-[10px] text-white/55 hover:text-white/80"
+                  aria-label="Close search"
+                >
                   ESC
-                </kbd>
+                </button>
               </div>
 
               {/* Results */}
               {results.length > 0 ? (
-                <ul className="max-h-72 overflow-y-auto py-2">
+                <ul ref={listRef} id={listId} role="listbox" aria-label="Search results" className="max-h-72 overflow-y-auto overscroll-contain py-2">
                   {results.map((r, i) => (
-                    <li key={r.id}>
+                    <li
+                      key={r.id}
+                      id={optionId(i)}
+                      role="option"
+                      aria-selected={i === selected}
+                      data-index={i}
+                    >
                       <a
-                        href={r.href}
-                        onClick={close}
+                        href={r.href.startsWith("#") && pathname !== "/" ? "/" + r.href : r.href}
+                        tabIndex={-1}
+                        onClick={(e) => {
+                          if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+                          e.preventDefault();
+                          go(r.href);
+                        }}
                         onMouseEnter={() => setSelected(i)}
                         className={`flex items-center gap-3 px-4 py-2.5 transition-colors ${
                           i === selected ? "bg-brand-500/20" : "hover:bg-white/[0.04]"
                         }`}
                       >
-                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-white/[0.08] bg-white/[0.04] text-white/50">
-                          {r.icon}
+                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-white/[0.08] bg-white/[0.04] text-white/50" aria-hidden>
+                          {ICONS[r.kind]}
                         </span>
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-sm font-medium text-white/90">{r.title}</p>
@@ -231,23 +293,39 @@ export function SearchModal() {
                     </li>
                   ))}
                 </ul>
-              ) : q ? (
-                <div className="py-10 text-center text-sm text-white/55">
+              ) : q.trim() && mod ? (
+                <div className="py-10 text-center text-sm text-white/55" role="status">
                   No results for &ldquo;{q}&rdquo;
                 </div>
+              ) : q.trim() ? (
+                <div className="py-10 text-center text-sm text-white/55" role="status">Loading…</div>
               ) : (
-                <div className="py-10 text-center text-sm text-white/55">
-                  Type to search team members, events, news…
+                <div className="px-4 py-6">
+                  <p className="mb-3 text-center text-sm text-white/55">Type to search team members, events, news and pages</p>
+                  <div className="flex flex-wrap justify-center gap-2">
+                    {SUGGESTIONS.map((s) => (
+                      <button
+                        key={s}
+                        type="button"
+                        onClick={() => { setQ(s); setSelected(0); inputRef.current?.focus(); }}
+                        className="rounded-full border border-white/[0.08] bg-white/[0.04] px-3 py-1 text-xs text-white/65 transition-colors hover:border-white/[0.18] hover:text-white"
+                      >
+                        {s}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               )}
 
               {/* Footer hint */}
               <div className="flex items-center justify-between border-t border-white/[0.06] px-4 py-2">
-                <div className="flex items-center gap-3 text-[10px] text-white/50">
+                <div className="flex items-center gap-3 text-[10px] text-white/50" aria-hidden>
                   <span><kbd className="rounded bg-white/[0.06] px-1">↑↓</kbd> navigate</span>
                   <span><kbd className="rounded bg-white/[0.06] px-1">↵</kbd> go</span>
                 </div>
-                <span className="text-[10px] text-white/50">{results.length} results</span>
+                <span className="text-[10px] text-white/50" role="status" aria-live="polite">
+                  {q.trim() ? `${results.length} result${results.length === 1 ? "" : "s"}` : ""}
+                </span>
               </div>
             </motion.div>
           </>
