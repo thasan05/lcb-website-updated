@@ -18,6 +18,12 @@ const STATIC_ROUTES: Array<{
   { path: "/shout", changeFrequency: "monthly", priority: 0.4 },
 ];
 
+/** An admin-typed date that doesn't parse must not break the whole sitemap. */
+function safeDate(value: string | undefined, fallback: Date): Date {
+  const d = value ? new Date(value) : fallback;
+  return Number.isNaN(d.getTime()) ? fallback : d;
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
 
@@ -38,7 +44,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     .filter((a) => a.published)
     .map((a) => ({
       url: `${siteConfig.url}/forum/${a.id}`,
-      lastModified: new Date(a.date),
+      lastModified: safeDate(a.date, now),
       changeFrequency: "monthly",
       priority: 0.6,
     }));
@@ -47,7 +53,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     .filter((m) => m.published)
     .map((m) => ({
       url: `${siteConfig.url}/magazine/${m.id}`,
-      lastModified: new Date(m.uploadedAt),
+      lastModified: safeDate(m.uploadedAt, now),
       changeFrequency: "monthly",
       priority: 0.6,
     }));
@@ -57,7 +63,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     .filter((n) => n.published !== false)
     .map((n) => ({
       url: `${siteConfig.url}/news/${n.id}`,
-      lastModified: new Date(n.date),
+      lastModified: safeDate(n.date, now),
       changeFrequency: "weekly",
       priority: 0.7,
     }));
