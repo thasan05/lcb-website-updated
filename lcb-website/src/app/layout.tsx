@@ -78,6 +78,9 @@ export const metadata: Metadata = {
     images: [siteConfig.ogImage],
   },
   robots: { index: true, follow: true },
+  alternates: {
+    types: { "application/rss+xml": [{ url: "/feed.xml", title: `${siteConfig.name} — Newsroom` }] },
+  },
 };
 
 export const viewport: Viewport = {

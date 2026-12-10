@@ -6,7 +6,7 @@ import { kvTag } from "./kv-cached";
 const PATHS_BY_CONTENT: Record<string, string[]> = {
   articles:        ["/", "/forum", "/sitemap.xml"],
   events:          ["/"],
-  news:            ["/", "/sitemap.xml"],
+  news:            ["/", "/sitemap.xml", "/feed.xml"],
   press:           ["/"],
   gallery:         ["/"],
   "story-gallery": ["/"],
