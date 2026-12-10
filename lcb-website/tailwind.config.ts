@@ -1,3 +1,4 @@
+import typography from "@tailwindcss/typography";
 import type { Config } from "tailwindcss";
 
 const config: Config = {
@@ -118,7 +119,10 @@ const config: Config = {
       },
     },
   },
-  plugins: [],
+  // Rich text (forum articles, news bodies, the admin editor) is styled with
+  // `prose` classes; without this plugin those classes did nothing, so lists
+  // lost their bullets and headings rendered as body text.
+  plugins: [typography],
 };
 
 export default config;

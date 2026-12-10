@@ -70,6 +70,15 @@ export default async function ArticlePage({
 
   const shareUrl = `${FORUM_BASE}/${article.id}`;
 
+  // ~200 words a minute, rounded, at least 1.
+  const wordCount = article.content
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&[a-z#0-9]+;/gi, " ")
+    .split(/\s+/)
+    .filter(Boolean).length;
+  const readMinutes = Math.max(1, Math.round(wordCount / 200));
+  const metaLine = `${article.dateLabel} · ${readMinutes} min read`;
+
   const articleJsonLd = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
@@ -78,6 +87,7 @@ export default async function ArticlePage({
     url: shareUrl,
     mainEntityOfPage: { "@type": "WebPage", "@id": shareUrl },
     datePublished: article.date,
+    wordCount,
     ...(article.coverImage ? { image: [article.coverImage] } : {}),
     ...(article.tags?.length ? { keywords: article.tags.join(", ") } : {}),
     author: {
@@ -185,8 +195,9 @@ export default async function ArticlePage({
                   {article.authorDesignation}
                   {article.authorCompany && ` · ${article.authorCompany}`}
                 </p>
+                <p className="mt-0.5 text-xs text-white/45 sm:hidden">{metaLine}</p>
               </div>
-              <span className="ml-4 hidden text-xs text-white/55 sm:block">{article.dateLabel}</span>
+              <span className="ml-4 hidden text-xs text-white/55 sm:block">{metaLine}</span>
             </div>
 
             {/* Share buttons (client component) */}
