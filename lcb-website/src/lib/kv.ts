@@ -71,6 +71,9 @@ export async function kvGet<T>(key: string): Promise<T> {
   if (redis) {
     const val = await redis.get<T>(key);
     if (val !== null && val !== undefined) return val;
+    // Keys with no bundled JSON (counters, rate limits…) have nothing to seed.
+    // Writing the null placeholder would poison them: INCR on "null" errors.
+    if (!FILE_MAP[key]) return null as T;
     // First access — seed from bundled JSON file.
     //
     // `nx` is essential: between the GET above and this write, another request
@@ -181,10 +184,38 @@ function fileUpdate<T>(key: string, mutate: (current: T) => T): Promise<T> {
  * Returns null in dev with no Redis: these keys are metrics with no file mapping,
  * and losing them locally is harmless.
  */
+// Clears a counter that an older kvGet seeded with the literal "null" and
+// increments it. Only that exact placeholder is cleared; real data never is.
+const INCR_HEAL_SCRIPT = `
+local v = redis.call('GET', KEYS[1])
+if v == 'null' then redis.call('DEL', KEYS[1]) end
+return redis.call('INCR', KEYS[1])`;
+
 export async function kvIncr(key: string): Promise<number | null> {
   const redis = await getRedis();
   if (!redis) return null;
-  return redis.incr(key);
+  try {
+    return await redis.incr(key);
+  } catch (err) {
+    const healed = await redis.eval<string[], number>(INCR_HEAL_SCRIPT, [key], []).catch(() => null);
+    if (healed === null) throw err;
+    return healed;
+  }
+}
+
+/**
+ * Read many numeric counters in one round trip. Missing or non-numeric values
+ * (including the old "null" placeholder) read as 0. Never seeds.
+ */
+export async function kvGetCounters(keys: string[]): Promise<number[]> {
+  if (keys.length === 0) return [];
+  const redis = await getRedis();
+  if (!redis) return keys.map(() => 0);
+  const vals = await redis.mget<unknown[]>(...keys);
+  return vals.map((v) => {
+    const n = typeof v === "number" ? v : typeof v === "string" ? Number(v) : NaN;
+    return Number.isFinite(n) ? n : 0;
+  });
 }
 
 /**
