@@ -61,6 +61,18 @@ describe("lor-store", () => {
     expect((await listLorSubmissions())[0]).toMatchObject({ status: "approved", notes: "First." });
   });
 
+  it("stays deleted when an update was already under way", async () => {
+    const { addLorSubmission, updateLorSubmission, deleteLorSubmission } = await store();
+    await addLorSubmission(lorSubmission("a"));
+    fakeRedis.beforeCommand = async (name) => {
+      if (name !== "eval") return;
+      fakeRedis.beforeCommand = null;
+      await deleteLorSubmission("a");
+    };
+    await expect(updateLorSubmission("a", { status: "approved" })).rejects.toThrow("Not found");
+    expect(fakeRedis.strings.has("lor:sub:a")).toBe(false);
+  });
+
   describe("with the old single-document list", () => {
     it("copies old applications across once and leaves the original alone", async () => {
       const old = [lorSubmission("old-2", { submittedAt: "2025-02-01T00:00:00Z" }), lorSubmission("old-1", { submittedAt: "2025-01-01T00:00:00Z" })];
