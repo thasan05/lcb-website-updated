@@ -98,6 +98,16 @@ describe("POST /api/lor/submit", () => {
     }
   );
 
+  it("says the fault is ours, and logs it, when storage is down", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    fakeRedis.down = true;
+    const { POST } = await route();
+    const res = await POST(submit({ answers: lorAnswers }));
+    expect(res.status).toBe(503);
+    expect(((await res.json()) as { error: string }).error).toMatch(/could not save/i);
+    expect(log).toHaveBeenCalled();
+  });
+
   it("allows three applications per address per hour", async () => {
     vi.useFakeTimers({ now: new Date("2026-01-01T00:10:00Z"), toFake: ["Date"] });
     const { POST } = await route();
