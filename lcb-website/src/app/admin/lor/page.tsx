@@ -161,28 +161,34 @@ export default function AdminLorPage() {
 
   /* ── Submission helpers ── */
   async function updateSubStatus(id: string, status: LorSubmission["status"]) {
-    setUpdatingSub(id);
+    setUpdatingSub(id); setError("");
     try {
-      await fetch("/api/admin/lor", {
+      const res = await fetch("/api/admin/lor", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type: "submission-status", id, status, notes: subNote[id] ?? "" }),
+        // Notes are left out unless they were edited here; the server then keeps
+        // the saved ones. Sending "" would erase them.
+        body: JSON.stringify({ type: "submission-status", id, status, notes: subNote[id] }),
       });
+      if (!res.ok) throw new Error(await errorFromResponse(res));
       await load();
-    } finally { setUpdatingSub(null); }
+    } catch (e) { setError((e as Error).message); }
+    finally { setUpdatingSub(null); }
   }
 
   async function deleteSub(id: string) {
     if (!confirm("Delete this submission? Cannot be undone.")) return;
-    setDeletingSub(id);
+    setDeletingSub(id); setError("");
     try {
-      await fetch("/api/admin/lor", {
+      const res = await fetch("/api/admin/lor", {
         method: "DELETE",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id }),
       });
+      if (!res.ok) throw new Error(await errorFromResponse(res, "Delete failed. Try again."));
       await load();
-    } finally { setDeletingSub(null); }
+    } catch (e) { setError((e as Error).message); }
+    finally { setDeletingSub(null); }
   }
 
   if (loading) return <p className="text-sm text-white/40">Loading…</p>;
