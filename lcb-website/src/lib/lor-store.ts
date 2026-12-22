@@ -133,6 +133,11 @@ export async function deleteLorSubmission(id: string): Promise<void> {
   const tx = redis.multi();
   tx.sadd(DELETED_KEY, id);
   tx.zrem(INDEX_KEY, id);
-  tx.del(itemKey(id), `${itemKey(id)}:v`);
+  tx.del(itemKey(id));
+  // Bump the version kvUpdate checks rather than deleting it. An update that had
+  // already read this record would otherwise find "no version yet", take that as
+  // unchanged, and write the deleted application back.
+  tx.incr(`${itemKey(id)}:v`);
+  tx.expire(`${itemKey(id)}:v`, 60 * 60);
   await tx.exec();
 }

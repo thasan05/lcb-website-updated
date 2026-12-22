@@ -34,11 +34,12 @@ git push
 1. Go to https://vercel.com → **Sign up with GitHub** (free Hobby plan)
 2. Click **Add New Project** → import your GitHub repo
 3. Framework: **Next.js** (auto-detected)
-4. Click **Environment Variables** → add these 6 variables:
+4. Click **Environment Variables** → add these 7 variables:
 
 | Variable | Value |
 |---|---|
 | `ADMIN_PASSWORD` | your chosen password (not `lcb-admin-2026`) |
+| `SESSION_SECRET` | a long random value, e.g. from `openssl rand -base64 32`. Admin login fails without it |
 | `UPSTASH_REDIS_REST_URL` | from Upstash dashboard |
 | `UPSTASH_REDIS_REST_TOKEN` | from Upstash dashboard |
 | `CLOUDINARY_CLOUD_NAME` | from Cloudinary dashboard |

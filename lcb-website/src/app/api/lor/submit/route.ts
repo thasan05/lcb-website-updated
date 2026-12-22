@@ -1,6 +1,6 @@
 import { NextResponse, after } from "next/server";
 import type { NextRequest } from "next/server";
-import { kvGet, KvContentionError } from "@/lib/kv";
+import { kvGet } from "@/lib/kv";
 import { addLorSubmission } from "@/lib/lor-store";
 import { rateLimit, rateLimitResponse, getClientIp } from "@/lib/rate-limit";
 import type { LorConfig, LorSubmission } from "@/content/lor";
@@ -84,7 +84,13 @@ export async function POST(req: NextRequest) {
     const text = await req.text();
     if (text.length > MAX_BYTES) return NextResponse.json({ error: "Body too large" }, { status: 413 });
 
-    const { answers: rawAnswers } = JSON.parse(text) as { answers: Record<string, unknown> };
+    let body: unknown;
+    try {
+      body = JSON.parse(text);
+    } catch {
+      return NextResponse.json({ error: "Invalid request" }, { status: 400 });
+    }
+    const rawAnswers = (body as { answers?: Record<string, unknown> } | null)?.answers;
     if (typeof rawAnswers !== "object" || rawAnswers === null)
       return NextResponse.json({ error: "Invalid answers" }, { status: 400 });
 
@@ -147,13 +153,13 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ ok: true, id: submission.id });
   } catch (err) {
-    if (err instanceof KvContentionError) {
-      console.error("LOR submit contention", err);
-      return NextResponse.json(
-        { error: "Could not save your application right now. Please try again." },
-        { status: 503 }
-      );
-    }
-    return NextResponse.json({ error: "Invalid request" }, { status: 400 });
+    // Bad input has already been answered above, so this is ours (storage down
+    // or contended). Say so, or the applicant goes looking for a mistake in
+    // their answers, and log it, or nobody finds out applications are failing.
+    console.error("LOR submit failed", err);
+    return NextResponse.json(
+      { error: "Could not save your application right now. Please try again." },
+      { status: 503 }
+    );
   }
 }
