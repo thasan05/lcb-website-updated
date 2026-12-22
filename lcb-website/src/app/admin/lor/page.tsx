@@ -3,6 +3,8 @@
 import { useEffect, useState, useCallback } from "react";
 import type { LorConfig, LorQuestion, LorQuestionType, LorSubmission } from "@/content/lor";
 import { errorFromResponse } from "@/lib/admin-error";
+import { LetterPanel } from "./LetterPanel";
+import { btnCls, ghostCls, inputCls, labelCls } from "./styles";
 
 type Tab = "settings" | "questions" | "submissions";
 
@@ -12,10 +14,6 @@ const STATUS_COLORS: Record<LorSubmission["status"], string> = {
   rejected: "bg-red-500/15 text-red-300",
 };
 
-const inputCls  = "w-full rounded-xl border border-white/[0.08] bg-white/[0.04] px-3.5 py-2.5 text-sm text-white placeholder-white/30 outline-none transition focus:border-[#4F9CEB]/40 focus:bg-white/[0.06]";
-const labelCls  = "block text-xs font-medium uppercase tracking-wider text-white/40 mb-1.5";
-const btnCls    = "rounded-xl bg-[#4F9CEB] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#3d8bd6] disabled:opacity-50";
-const ghostCls  = "rounded-xl border border-white/[0.08] px-4 py-2.5 text-sm text-white/60 transition hover:border-white/20 hover:text-white";
 
 const EMPTY_Q: Omit<LorQuestion, "id" | "order"> = {
   type: "text", label: "", placeholder: "", required: true, options: [],
@@ -496,6 +494,8 @@ export default function AdminLorPage() {
                           {deletingSub === sub.id ? "Deleting…" : "Delete"}
                         </button>
                       </div>
+
+                      {sub.status === "approved" && <LetterPanel submission={sub} questions={config.questions} />}
                     </div>
                   )}
                 </div>

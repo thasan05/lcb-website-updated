@@ -1,6 +1,6 @@
 import { getRedis, kvGet, kvUpdate } from "@/lib/kv";
 import { NotFoundError } from "@/lib/api-validation";
-import type { LorSubmission } from "@/content/lor";
+import type { LorLetterEvent, LorSubmission } from "@/content/lor";
 
 /**
  * LOR applications, one Redis record each.
@@ -95,17 +95,40 @@ export async function addLorSubmission(sub: LorSubmission): Promise<void> {
   await tx.exec();
 }
 
+/** One application, or null if there is none with this id. */
+export async function getLorSubmission(id: string): Promise<LorSubmission | null> {
+  const redis = await getRedis();
+  if (!redis) {
+    const subs = (await kvGet<LorSubmission[] | null>(LEGACY_KEY)) ?? [];
+    return subs.find((s) => s.id === id) ?? null;
+  }
+  await importLegacy();
+  return redis.get<LorSubmission>(itemKey(id));
+}
+
 export async function updateLorSubmission(
   id: string,
   patch: Pick<LorSubmission, "status"> & { notes?: string }
 ): Promise<void> {
-  const redis = await getRedis();
-  const apply = (s: LorSubmission): LorSubmission => ({
+  await changeSubmission(id, (s) => ({
     ...s,
     status: patch.status,
     ...(patch.notes !== undefined ? { notes: patch.notes } : {}),
-  });
+  }));
+}
 
+const MAX_LETTER_EVENTS = 100;
+
+/** Add a line to the application's letter history (who, when, which model). */
+export async function addLorLetterEvent(id: string, event: LorLetterEvent): Promise<void> {
+  await changeSubmission(id, (s) => ({
+    ...s,
+    letters: [...(s.letters ?? []), event].slice(-MAX_LETTER_EVENTS),
+  }));
+}
+
+async function changeSubmission(id: string, apply: (s: LorSubmission) => LorSubmission): Promise<void> {
+  const redis = await getRedis();
   if (!redis) {
     await kvUpdate<LorSubmission[]>(LEGACY_KEY, (current) => {
       const subs = current ?? [];
