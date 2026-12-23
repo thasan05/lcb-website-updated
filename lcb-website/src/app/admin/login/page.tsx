@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { errorFromResponse } from "@/lib/admin-error";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -25,7 +26,12 @@ export default function AdminLoginPage() {
         router.push("/admin");
         router.refresh();
       } else {
-        setError("Incorrect password. Try again.");
+        // A lockout or a server fault is not a wrong password; say which it is.
+        setError(
+          res.status === 401
+            ? "Incorrect password. Try again."
+            : await errorFromResponse(res, "Something went wrong. Try again.")
+        );
       }
     } catch {
       setError("Something went wrong. Try again.");

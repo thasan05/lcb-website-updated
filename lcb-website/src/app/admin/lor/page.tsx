@@ -3,6 +3,8 @@
 import { useEffect, useState, useCallback } from "react";
 import type { LorConfig, LorQuestion, LorQuestionType, LorSubmission } from "@/content/lor";
 import { errorFromResponse } from "@/lib/admin-error";
+import { LetterPanel } from "./LetterPanel";
+import { btnCls, ghostCls, inputCls, labelCls } from "./styles";
 
 type Tab = "settings" | "questions" | "submissions";
 
@@ -12,10 +14,6 @@ const STATUS_COLORS: Record<LorSubmission["status"], string> = {
   rejected: "bg-red-500/15 text-red-300",
 };
 
-const inputCls  = "w-full rounded-xl border border-white/[0.08] bg-white/[0.04] px-3.5 py-2.5 text-sm text-white placeholder-white/30 outline-none transition focus:border-[#4F9CEB]/40 focus:bg-white/[0.06]";
-const labelCls  = "block text-xs font-medium uppercase tracking-wider text-white/40 mb-1.5";
-const btnCls    = "rounded-xl bg-[#4F9CEB] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#3d8bd6] disabled:opacity-50";
-const ghostCls  = "rounded-xl border border-white/[0.08] px-4 py-2.5 text-sm text-white/60 transition hover:border-white/20 hover:text-white";
 
 const EMPTY_Q: Omit<LorQuestion, "id" | "order"> = {
   type: "text", label: "", placeholder: "", required: true, options: [],
@@ -42,6 +40,9 @@ export default function AdminLorPage() {
 
   /* ── Submission detail ── */
   const [expandedSub,  setExpandedSub]  = useState<string | null>(null);
+  // Applications opened so far stay on the page, only hidden, when they are
+  // closed again. Removing them would throw away a letter in progress.
+  const [openedSubs,   setOpenedSubs]   = useState<string[]>([]);
   const [subNote,      setSubNote]      = useState<Record<string, string>>({});
   const [updatingSub,  setUpdatingSub]  = useState<string | null>(null);
   const [deletingSub,  setDeletingSub]  = useState<string | null>(null);
@@ -50,6 +51,7 @@ export default function AdminLorPage() {
     setLoading(true);
     try {
       const res = await fetch("/api/admin/lor");
+      if (!res.ok) throw new Error(await errorFromResponse(res, "Could not load the applications. Reload the page."));
       const data = await res.json();
       setConfig(data.config);
       setSubmissions(data.submissions ?? []);
@@ -58,7 +60,7 @@ export default function AdminLorPage() {
     }
   }, []);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => { load().catch((e: Error) => setError(e.message)); }, [load]);
 
   /* ── Save full config ── */
   async function saveConfig(updated: LorConfig) {
@@ -161,32 +163,42 @@ export default function AdminLorPage() {
 
   /* ── Submission helpers ── */
   async function updateSubStatus(id: string, status: LorSubmission["status"]) {
-    setUpdatingSub(id);
+    setUpdatingSub(id); setError("");
     try {
-      await fetch("/api/admin/lor", {
+      const res = await fetch("/api/admin/lor", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type: "submission-status", id, status, notes: subNote[id] ?? "" }),
+        // Notes are left out unless they were edited here; the server then keeps
+        // the saved ones. Sending "" would erase them.
+        body: JSON.stringify({ type: "submission-status", id, status, notes: subNote[id] }),
       });
+      if (!res.ok) throw new Error(await errorFromResponse(res));
       await load();
-    } finally { setUpdatingSub(null); }
+    } catch (e) { setError((e as Error).message); }
+    finally { setUpdatingSub(null); }
   }
 
   async function deleteSub(id: string) {
     if (!confirm("Delete this submission? Cannot be undone.")) return;
-    setDeletingSub(id);
+    setDeletingSub(id); setError("");
     try {
-      await fetch("/api/admin/lor", {
+      const res = await fetch("/api/admin/lor", {
         method: "DELETE",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id }),
       });
+      if (!res.ok) throw new Error(await errorFromResponse(res, "Delete failed. Try again."));
       await load();
-    } finally { setDeletingSub(null); }
+    } catch (e) { setError((e as Error).message); }
+    finally { setDeletingSub(null); }
   }
 
-  if (loading) return <p className="text-sm text-white/40">Loading…</p>;
-  if (!config)  return <p className="text-sm text-red-400">Failed to load LOR config.</p>;
+  // Only the first load replaces the page. A reload after saving keeps it, along
+  // with any letter being written.
+  if (!config)
+    return loading
+      ? <p className="text-sm text-white/40">Loading…</p>
+      : <p role="alert" className="text-sm text-red-400">{error || "Failed to load LOR config."}</p>;
 
   const sortedQ = [...config.questions].sort((a, b) => a.order - b.order);
 
@@ -397,8 +409,8 @@ export default function AdminLorPage() {
       )}
 
       {/* ── SUBMISSIONS TAB ── */}
-      {tab === "submissions" && (
-        <div className="space-y-4">
+      {(tab === "submissions" || openedSubs.length > 0) && (
+        <div className="space-y-4" hidden={tab !== "submissions"}>
           {submissions.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-white/[0.08] py-16 text-center">
               <p className="text-sm text-white/30">No submissions yet.</p>
@@ -417,7 +429,10 @@ export default function AdminLorPage() {
                   {/* Row header */}
                   <div
                     className="flex cursor-pointer items-center gap-3 px-5 py-4"
-                    onClick={() => setExpandedSub(isExpanded ? null : sub.id)}
+                    onClick={() => {
+                      setExpandedSub(isExpanded ? null : sub.id);
+                      setOpenedSubs((ids) => (ids.includes(sub.id) ? ids : [...ids, sub.id]));
+                    }}
                   >
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-semibold text-white/85">{name}</p>
@@ -430,8 +445,8 @@ export default function AdminLorPage() {
                   </div>
 
                   {/* Expanded detail */}
-                  {isExpanded && (
-                    <div className="border-t border-white/[0.06] px-5 py-4 space-y-4">
+                  {openedSubs.includes(sub.id) && (
+                    <div className="border-t border-white/[0.06] px-5 py-4 space-y-4" hidden={!isExpanded}>
                       {/* All answers */}
                       <div className="space-y-3">
                         {sortedQ.map((q) => (
@@ -490,6 +505,8 @@ export default function AdminLorPage() {
                           {deletingSub === sub.id ? "Deleting…" : "Delete"}
                         </button>
                       </div>
+
+                      {sub.status === "approved" && <LetterPanel submission={sub} questions={config.questions} />}
                     </div>
                   )}
                 </div>

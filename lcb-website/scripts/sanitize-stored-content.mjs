@@ -22,6 +22,7 @@
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
+import { sanitizeHtml } from "../src/lib/sanitize-html.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(__dirname, "..");
@@ -34,24 +35,6 @@ const TARGETS = [
   { key: "data:events",   file: "src/content/data/events.json",   fields: ["description"] },
   { key: "data:news",     file: "src/content/data/news.json",     fields: ["summary"] },
 ];
-
-// ── Mirror of src/lib/sanitize.ts ────────────────────────────────────────────
-// Kept in sync manually: this script is plain ESM and cannot import the TS module.
-
-const DANGEROUS_TAGS =
-  /<\s*\/?\s*(script|iframe|object|embed|form|input|button|textarea|select|style|link|meta|base|applet|svg|math|template|slot|canvas|video|audio|picture|source|track|portal|fencedframe)\b[^>]*>/gi;
-const EVENT_ATTRS = /\s+on[a-z]{1,30}\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]*)/gi;
-const DANGEROUS_PROTOCOLS =
-  /(?:href|src|action|formaction|xlink:href)\s*=\s*(?:"(?:javascript|vbscript|data):[^"]*"|'(?:javascript|vbscript|data):[^']*'|(?:javascript|vbscript|data):[^\s>]*)/gi;
-const HTML_COMMENTS = /<!--[\s\S]*?-->/g;
-
-function sanitizeHtml(html) {
-  return html
-    .replace(HTML_COMMENTS, "")
-    .replace(DANGEROUS_TAGS, "")
-    .replace(EVENT_ATTRS, "")
-    .replace(DANGEROUS_PROTOCOLS, "");
-}
 
 // ── Env loading ──────────────────────────────────────────────────────────────
 
