@@ -9,9 +9,9 @@ interface Props {
 
 export function StructureDashboard({ data }: Props) {
   const [unisExpanded, setUnisExpanded] = useState(false);
-  const [animatedTotal, setAnimatedTotal] = useState(0);
-
   const totalPeople = 2 + data.n_central + data.n_cl;
+  // Starts at the real number, so the server HTML never says "0 people"
+  const [animatedTotal, setAnimatedTotal] = useState(totalPeople);
   const founderRoles = data.founder.reduce((acc, curr) => acc + curr[1], 0);
 
   const parts = [
@@ -27,6 +27,11 @@ export function StructureDashboard({ data }: Props) {
 
   // Animate total counter on mount
   useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setAnimatedTotal(totalPeople);
+      return;
+    }
+    let frame = 0;
     let startTimestamp: number | null = null;
     const duration = 1200;
 
@@ -38,11 +43,12 @@ export function StructureDashboard({ data }: Props) {
       setAnimatedTotal(Math.round(totalPeople * ease));
 
       if (progress < 1) {
-        window.requestAnimationFrame(step);
+        frame = window.requestAnimationFrame(step);
       }
     };
 
-    window.requestAnimationFrame(step);
+    frame = window.requestAnimationFrame(step);
+    return () => window.cancelAnimationFrame(frame);
   }, [totalPeople]);
 
   const maxDeptMembers = Math.max(...data.depts.map((d) => d[3]), 1);
@@ -313,8 +319,11 @@ export function StructureDashboard({ data }: Props) {
                       <div className="row-span-2 text-right">
                         <span className="text-2xl font-black text-[#22D3EE] leading-none block">
                           {members}
-                        </span>
+                        </span>{" "}
                         <span className="text-[11px] text-[#94A0BF] block mt-0.5">
+                          {members === 1 ? "member" : "members"}
+                        </span>{" "}
+                        <span className="text-[11px] text-[#94A0BF] block">
                           {iniCount} {iniCount === 1 ? "initiative" : "initiatives"}
                         </span>
                       </div>
@@ -343,7 +352,7 @@ export function StructureDashboard({ data }: Props) {
                           >
                             <span className="truncate">{ini[0]}</span>
                             <span className="shrink-0 font-medium text-[#8B5CF6]">
-                              {ini[1]} roles
+                              {ini[1]} {ini[1] === 1 ? "role" : "roles"}
                             </span>
                           </li>
                         ))}

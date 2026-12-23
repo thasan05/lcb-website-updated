@@ -34,16 +34,24 @@ git push
 1. Go to https://vercel.com → **Sign up with GitHub** (free Hobby plan)
 2. Click **Add New Project** → import your GitHub repo
 3. Framework: **Next.js** (auto-detected)
-4. Click **Environment Variables** → add these 6 variables:
+4. Click **Environment Variables** → add these 7 variables:
 
 | Variable | Value |
 |---|---|
 | `ADMIN_PASSWORD` | your chosen password (not `lcb-admin-2026`) |
+| `SESSION_SECRET` | a long random value, e.g. from `openssl rand -base64 32`. Admin login fails without it |
 | `UPSTASH_REDIS_REST_URL` | from Upstash dashboard |
 | `UPSTASH_REDIS_REST_TOKEN` | from Upstash dashboard |
 | `CLOUDINARY_CLOUD_NAME` | from Cloudinary dashboard |
 | `CLOUDINARY_API_KEY` | from Cloudinary dashboard |
 | `CLOUDINARY_API_SECRET` | from Cloudinary dashboard |
+
+   Optional, for drafting recommendation letters with Claude in `/admin/lor`:
+
+| Variable | Value |
+|---|---|
+| `ANTHROPIC_API_KEY` | from the Claude Console. Without it the screen offers LCB's template letter instead |
+| `LOR_DRAFT_MONTHLY_LIMIT` | drafts allowed per calendar month (default 50, `0` turns drafting off) |
 
 5. Click **Deploy** — done in ~2 minutes
 

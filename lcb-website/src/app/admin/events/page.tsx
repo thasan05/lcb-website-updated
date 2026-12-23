@@ -5,6 +5,7 @@ import type { Event, EventStatus } from "@/content/events";
 import { uploadToCloudinary } from "@/lib/cloudinary-upload";
 import { RichTextEditor } from "@/components/ui/RichTextEditor";
 import { errorFromResponse } from "@/lib/admin-error";
+import { idFromTitle } from "@/lib/slug";
 
 const EMPTY_EVENT: Omit<Event, "id"> = {
   title: "",
@@ -21,9 +22,6 @@ const EMPTY_EVENT: Omit<Event, "id"> = {
   published: true,
 };
 
-function slugify(text: string) {
-  return text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
-}
 function formatDateLabel(dateStr: string) {
   if (!dateStr) return "";
   return new Date(dateStr + "T00:00:00").toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" });
@@ -89,7 +87,7 @@ export default function EventsAdminPage() {
     try {
       const payload: Event = {
         ...form,
-        id: form.id || slugify(form.title) || `event-${Date.now()}`,
+        id: form.id || idFromTitle(form.title, "event"),
         dateLabel: form.dateLabel || formatDateLabel(form.date),
         partner: form.partner || undefined,
         href:    form.href    || undefined,

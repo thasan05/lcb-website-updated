@@ -5,6 +5,7 @@ import type { NewsItem, NewsCategory } from "@/content/news";
 import { uploadToCloudinary } from "@/lib/cloudinary-upload";
 import { RichTextEditor } from "@/components/ui/RichTextEditor";
 import { errorFromResponse } from "@/lib/admin-error";
+import { idFromTitle } from "@/lib/slug";
 
 const CATEGORIES: NewsCategory[] = ["Announcement", "Event", "Milestone", "Partnership", "Spotlight"];
 
@@ -14,9 +15,6 @@ const EMPTY_ITEM: Omit<NewsItem, "id"> = {
   social: { linkedin: "", facebook: "", instagram: "" },
 };
 
-function slugify(text: string) {
-  return text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
-}
 function formatDateLabel(dateStr: string) {
   if (!dateStr) return "";
   return new Date(dateStr + "T00:00:00").toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" });
@@ -88,7 +86,7 @@ export default function NewsroomAdminPage() {
       };
       const payload: NewsItem = {
         ...form,
-        id:        form.id || slugify(form.title) || `news-${Date.now()}`,
+        id:        form.id || idFromTitle(form.title, "news"),
         dateLabel: form.dateLabel || formatDateLabel(form.date),
         href:      form.href || undefined,
         social:    Object.keys(social).length > 0 ? social : undefined,

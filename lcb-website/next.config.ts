@@ -164,6 +164,8 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/**": ["./src/content/data/**/*.json", "./src/data/**/*.json"],
     "/card": ["./src/app/card/studio.html"],
+    // Letterheads are read from disk at request time and never served as files.
+    "/api/admin/lor/letter/**": ["./templates/lor/*.docx"],
   },
   outputFileTracingExcludes: {
     "**/*": [

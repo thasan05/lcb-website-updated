@@ -48,6 +48,7 @@ npm run build       # Production build
 npm run start       # Run production server
 npm run lint        # ESLint
 npm run typecheck   # tsc --noEmit
+npm test            # Vitest (storage is an in-memory fake; nothing live is contacted)
 ```
 
 ---
