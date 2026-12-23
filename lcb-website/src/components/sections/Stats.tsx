@@ -86,13 +86,16 @@ function StatBlock({
   const reduceMotion = useReducedMotion();
   // Small numbers ("1st") read wrong mid-count ("0st"), so only count up from 10.
   const countUp = Number.isFinite(target) && target >= 10 && !reduceMotion;
-  const count = useMotionValue(countUp ? 0 : target);
+  // Starts at the real number, so the server HTML (search engines, link
+  // previews, no JavaScript) never says "0+". The count-up sets it to 0 itself.
+  const count = useMotionValue(target);
   const display = useTransform(count, (v) =>
     Number.isFinite(target) ? Math.floor(v).toString() : value
   );
 
   useEffect(() => {
     if (inView && countUp) {
+      count.set(0);
       const controls = animate(count, target, {
         duration: 2.0,
         ease: [0.16, 1, 0.3, 1],
