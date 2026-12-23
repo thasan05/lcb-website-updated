@@ -59,6 +59,16 @@ export function LetterPanel({ submission, questions }: { submission: LorSubmissi
   const [verified, setVerified] = useState(false);
   const [busy, setBusy] = useState<"" | "ai" | "template" | "docx">("");
   const [error, setError] = useState("");
+  /** Something was typed or drafted since the last download. */
+  const [unsaved, setUnsaved] = useState(false);
+
+  // The text is never stored, so closing the tab would lose it without a word.
+  useEffect(() => {
+    if (!unsaved) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [unsaved]);
 
   useEffect(() => {
     if (!open) return;
@@ -82,6 +92,7 @@ export function LetterPanel({ submission, questions }: { submission: LorSubmissi
   const set = (key: keyof LetterDetails, value: string) => {
     setDetails((d) => ({ ...d, [key]: value }));
     setVerified(false);
+    setUnsaved(true);
   };
 
   function field(
@@ -117,6 +128,7 @@ export function LetterPanel({ submission, questions }: { submission: LorSubmissi
       const next = (await (await send("/api/admin/lor/letter", { mode })).json()) as Draft;
       setDraft(next);
       setVerified(false);
+      setUnsaved(true);
       if (mode === "ai") setStatus((s) => s && { ...s, remaining: Math.max(0, s.remaining - 1) });
     } catch (e) { setError((e as Error).message); }
     finally { setBusy(""); }
@@ -138,6 +150,7 @@ export function LetterPanel({ submission, questions }: { submission: LorSubmissi
       a.download = name;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 10_000);
+      setUnsaved(false);
     } catch (e) { setError((e as Error).message); }
     finally { setBusy(""); }
   }
@@ -254,6 +267,7 @@ export function LetterPanel({ submission, questions }: { submission: LorSubmissi
                   const value = e.target.value;
                   setDraft((d) => d && { ...d, sections: { ...d.sections, [key]: value } });
                   setVerified(false);
+                  setUnsaved(true);
                 }} />
             </div>
           ))}
